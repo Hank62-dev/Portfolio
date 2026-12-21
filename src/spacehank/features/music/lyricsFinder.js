@@ -134,6 +134,12 @@ const titleFit = (record, want) => {
   return best;
 };
 
+/** Whether one of the record's artists is one of `artists` (names as artistNames gives them). */
+const artistFits = (record, artists) => {
+  const names = artistNames(record.artistName).map(fold);
+  return artists.length > 0 && names.some((name) => artists.some((a) => fold(a).includes(name) || name.includes(fold(a))));
+};
+
 /**
  * How well a LRCLIB record fits the song, 0 (not at all) to about 100; below `ENOUGH` it is not used. `wanted` is
  * { title, duration, artists, cover }. A record of another length is still taken when the artist matches (or the song is a
@@ -144,8 +150,7 @@ export const fit = (record, wanted) => {
   if (!points0) return { points: 0, loose: false };
   let points = points0;
   let loose = false;
-  const names = artistNames(record.artistName).map(fold);
-  const artist = wanted.artists.length > 0 && names.some((name) => wanted.artists.some((a) => fold(a).includes(name) || name.includes(fold(a))));
+  const artist = artistFits(record, wanted.artists);
   if (artist) points += 15;
   if (wanted.duration > 0 && record.duration > 0) {
     const gap = Math.abs(record.duration - wanted.duration);
@@ -168,12 +173,39 @@ const untimed = (lrc) =>
     .filter(Boolean)
     .join('\n');
 
-const textOf = (record, loose = false) => {
+export const textOf = (record, loose = false) => {
   if (record.instrumental) return { lyrics: '', synced: false, instrumental: true };
   const synced = String(record.syncedLyrics ?? '').trim();
   if (synced && !loose) return { lyrics: synced, synced: true, instrumental: false };
   const plain = String(record.plainLyrics ?? '').trim() || untimed(synced);
   return plain ? { lyrics: plain, synced: false, instrumental: false } : null;
+};
+
+/** One request to LRCLIB: null on 404, one wait after a 429, a LyricsError for anything else that goes wrong. */
+const ask = async (path, params, { fetchImpl = fetch, sleep = wait, signal } = {}) => {
+  const headers = { 'Lrclib-Client': CLIENT };
+  for (let attempt = 0; ; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(`${LRCLIB}${path}?${new URLSearchParams(params)}`, { headers, signal });
+    } catch (error) {
+      if (error?.name === 'AbortError') throw error;
+      throw new LyricsError('offline', tr('The lyrics service cannot be reached.'));
+    }
+    if (response.status === 404) return null;
+    if (response.status === 429 && attempt === 0) {
+      const seconds = Number(response.headers?.get?.('Retry-After')) || 2;
+      if (seconds * 1000 > MAX_WAIT_MS) throw new LyricsError('busy', tr('The lyrics service is busy right now.'));
+      await sleep(seconds * 1000 + Math.random() * seconds * 300); // a little jitter, as the service asks
+      continue;
+    }
+    if (!response.ok) throw new LyricsError('busy', tr('The lyrics service is busy right now.'));
+    try {
+      return await response.json();
+    } catch {
+      throw new LyricsError('busy', tr('The lyrics service sent something unreadable.'));
+    }
+  }
 };
 
 /**
@@ -187,32 +219,7 @@ export const findLyrics = async (track, { fetchImpl = fetch, sleep = wait, signa
   if (!title || !cleanTitle(track?.title)) return null;
   const duration = Math.round(Number(track.duration) || 0);
   const cover = /\bcover\b/iu.test(`${track.title ?? ''} ${track.album ?? ''}`);
-  const headers = { 'Lrclib-Client': CLIENT };
-
-  const call = async (path, params) => {
-    for (let attempt = 0; ; attempt += 1) {
-      let response;
-      try {
-        response = await fetchImpl(`${LRCLIB}${path}?${new URLSearchParams(params)}`, { headers, signal });
-      } catch (error) {
-        if (error?.name === 'AbortError') throw error;
-        throw new LyricsError('offline', tr('The lyrics service cannot be reached.'));
-      }
-      if (response.status === 404) return null;
-      if (response.status === 429 && attempt === 0) {
-        const seconds = Number(response.headers?.get?.('Retry-After')) || 2;
-        if (seconds * 1000 > MAX_WAIT_MS) throw new LyricsError('busy', tr('The lyrics service is busy right now.'));
-        await sleep(seconds * 1000 + Math.random() * seconds * 300); // a little jitter, as the service asks
-        continue;
-      }
-      if (!response.ok) throw new LyricsError('busy', tr('The lyrics service is busy right now.'));
-      try {
-        return await response.json();
-      } catch {
-        throw new LyricsError('busy', tr('The lyrics service sent something unreadable.'));
-      }
-    }
-  };
+  const call = (path, params) => ask(path, params, { fetchImpl, sleep, signal });
   const result = (record, loose = false) => {
     const found = textOf(record, loose);
     return found && { ...found, from: { id: record.id, title: record.trackName ?? record.name, artist: record.artistName } };
@@ -249,4 +256,60 @@ export const findLyrics = async (track, { fetchImpl = fetch, sleep = wait, signa
     await sleep(300);
   }
   return best ? result(best.record, best.loose) : null;
+};
+
+/** How many seconds a record's length is from the song's, or null when either is not known. */
+export const lengthGap = (record, duration) => {
+  const song = Math.round(Number(duration) || 0);
+  return song > 0 && record?.duration > 0 ? Math.round(Math.abs(record.duration - song)) : null;
+};
+/** A record of another length keeps its words but not its times: they would run ahead of the song or behind it. */
+export const LOOSE_GAP = 5;
+
+/** The first few sung lines of a record, without times: enough to tell whether it is the right song. */
+export const previewLines = (record, count = 4) => {
+  const text = String(record?.plainLyrics ?? '').trim() || untimed(record?.syncedLyrics);
+  return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, count);
+};
+
+/**
+ * The search someone types: a song name and, if they want, an artist. Asks for both fields and for the name alone, without
+ * accents (the service does not match them) and then as written, and returns up to `limit` records that have words, the
+ * best fit first: { record, points, gap, synced } where `synced` says whether the times can be kept for this song.
+ */
+export const searchLyrics = async ({ title, artist = '', duration = 0 }, { fetchImpl = fetch, sleep = wait, signal, limit = 15 } = {}) => {
+  const name = String(title ?? '').trim();
+  if (!name) return [];
+  const who = String(artist ?? '').trim();
+  const asks = [];
+  if (who) asks.push({ track_name: fold(name), artist_name: fold(who) });
+  asks.push({ q: who ? `${fold(name)} ${fold(who)}` : fold(name) });
+  if (accented(name)) asks.push({ q: norm(name) });
+  const seen = new Map();
+  for (const [i, params] of asks.entries()) {
+    if (i > 0) await sleep(300);
+    const records = await ask('/search', params, { fetchImpl, sleep, signal });
+    for (const record of Array.isArray(records) ? records : []) {
+      if (seen.has(record.id) || !(record.instrumental || record.syncedLyrics || record.plainLyrics)) continue;
+      seen.set(record.id, record);
+    }
+    if (seen.size >= limit) break;
+  }
+  const artists = artistNames(who);
+  return [...seen.values()]
+    .map((record) => {
+      const gap = lengthGap(record, duration);
+      const near = gap === null || gap <= LOOSE_GAP;
+      // a typed search shows every record it finds: the fit only orders them (a far length lowers it, it does not hide it)
+      const points = titleFit(record, name) + (artistFits(record, artists) ? 15 : 0) + (gap === null ? 0 : gap <= 2 ? 30 : near ? 15 : -10) + (record.syncedLyrics ? 5 : 0);
+      return { record, points, gap, synced: Boolean(String(record.syncedLyrics ?? '').trim()) && near };
+    })
+    .sort((a, b) => b.points - a.points)
+    .slice(0, limit);
+};
+
+/** What is kept when a search result is chosen: the same shape findLyrics resolves. */
+export const chosenLyrics = (hit) => {
+  const found = textOf(hit.record, !hit.synced);
+  return found && { ...found, from: { id: hit.record.id, title: hit.record.trackName ?? hit.record.name, artist: hit.record.artistName } };
 };

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { findLyrics } from './lyricsFinder';
+import { findLyrics, searchLyrics } from './lyricsFinder';
 import { attachOnlineLyrics, markLyricsChecked } from './library';
 
 // A song that was searched and found nothing is searched again after a week, in case someone has added it to LRCLIB since.
@@ -16,6 +16,9 @@ const queued = (job) => {
   chain = run.then(() => pause(PAUSE_MS), () => pause(PAUSE_MS));
   return run;
 };
+/** A typed search, in the same line as the automatic ones, so the service still gets one request at a time. */
+export const searchQueued = (query, options) => queued(() => searchLyrics(query, options));
+
 const asking = new Set(); // track ids with a request on its way
 const failed = new Set(); // track ids the service could not answer this visit: not retried by themselves
 

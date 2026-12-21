@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LyricsError, artistNames, cleanTitle, findLyrics, fit, fold, score, titleCandidates } from './lyricsFinder';
+import { LyricsError, artistNames, chosenLyrics, cleanTitle, findLyrics, fit, fold, previewLines, score, searchLyrics, titleCandidates } from './lyricsFinder';
 
 const json = (body, status = 200, headers = {}) => ({ ok: status < 400, status, headers: { get: (name) => headers[name] ?? null }, json: async () => body });
 const record = (extra = {}) => ({ id: 1, trackName: 'Dạo Gần Đây', artistName: 'HIEUTHUHAI', albumName: 'x', duration: 205, instrumental: false, plainLyrics: 'plain words', syncedLyrics: '[00:01.00] timed words', ...extra });
@@ -113,5 +113,36 @@ describe('finding lyrics', () => {
   it('tells "cannot reach it" from "it is busy"', async () => {
     await expect(findLyrics(track, { fetchImpl: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')), sleep })).rejects.toMatchObject({ kind: 'offline' });
     await expect(findLyrics(track, { fetchImpl: vi.fn().mockResolvedValue(json({}, 503)), sleep })).rejects.toBeInstanceOf(LyricsError);
+  });
+});
+
+describe('searching by hand', () => {
+  it('asks by name and artist without accents, then by both in one query, and drops repeats and empty records', async () => {
+    const urls = [];
+    const fetchImpl = vi.fn(async (url) => {
+      urls.push(decodeURIComponent(String(url)).replace(/\+/g, ' '));
+      return json(urls.length === 1 ? [record(), record({ id: 2, plainLyrics: '', syncedLyrics: '' })] : [record(), record({ id: 3, duration: 260, artistName: 'Someone' })]);
+    });
+    const hits = await searchLyrics({ title: 'Dạo Gần Đây', artist: 'HIEUTHUHAI', duration: 205 }, { fetchImpl, sleep });
+    expect(urls[0]).toContain('track_name=dao gan day');
+    expect(urls[0]).toContain('artist_name=hieuthuhai');
+    expect(urls[1]).toContain('q=dao gan day hieuthuhai');
+    expect(urls[2]).toContain('q=dạo gần đây');
+    expect(hits.map((hit) => hit.record.id)).toEqual([1, 3]);
+    expect(hits[0]).toMatchObject({ gap: 0, synced: true });
+    expect(hits[1]).toMatchObject({ gap: 55, synced: false });
+  });
+  it('keeps the words of a far cut without its times', () => {
+    const far = { record: record({ duration: 260 }), gap: 55, synced: false };
+    expect(chosenLyrics(far)).toMatchObject({ lyrics: 'plain words', synced: false, from: { id: 1 } });
+    expect(chosenLyrics({ record: record(), gap: 0, synced: true })).toMatchObject({ lyrics: '[00:01.00] timed words', synced: true });
+  });
+  it('shows the first lines without their times', () => {
+    expect(previewLines(record({ plainLyrics: '', syncedLyrics: '[00:01.00] one\n[00:02.00] two\n\n[00:03.00] three' }), 2)).toEqual(['one', 'two']);
+  });
+  it('asks nothing for an empty name', async () => {
+    const fetchImpl = vi.fn();
+    expect(await searchLyrics({ title: '  ' }, { fetchImpl, sleep })).toEqual([]);
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
