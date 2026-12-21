@@ -21,9 +21,9 @@ const trIn = async (lang) => {
 };
 
 const EXPECTED = {
-  trKeys: 3348,
-  trEn: '8e91a53a746fb9a5',
-  trVi: '443361f921733ef9',
+  trKeys: 3367,
+  trEn: '217ace76773d4c7f',
+  trVi: 'f944d618c77996ef',
   copyEn: '05a2a27d72a77941',
   copyVi: '2e60f197eb0746c6',
   ragEn: 'f16801d9891a1899',

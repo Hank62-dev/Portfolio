@@ -6,6 +6,7 @@ import { setLyrics } from './library';
 import { estimateLines, parseLrc } from './lrc';
 import { seek } from './player';
 import { LyricsBar, LyricsStage, PlainLyrics, SyncedLyrics } from './LyricsView';
+import LyricsSearch from './LyricsSearch';
 import { useLyrics } from './useLyrics';
 import { tr } from '../../core/i18n/lang';
 
@@ -23,13 +24,14 @@ const Link = ({ children, ...rest }) => (
 
 /**
  * Everything about a song's lyrics in one place: they are looked up on LRCLIB the first time the song is shown; timed ones
- * can be shown in five looks (or on the whole screen), plain ones scroll along with the song; they can be searched again,
- * and a .lrc file can still be attached by hand. `compact` is the phone's card (smaller type for the messages).
+ * can be shown in five looks (or on the whole screen), plain ones scroll along with the song; others can be searched for and
+ * picked by hand (LyricsSearch, which also takes lyrics pasted in), and a .lrc file can still be attached. `compact` is the phone's card (smaller type for the messages).
  */
 export default function Lyrics({ track, time, duration = 0, compact = false }) {
-  const { status, find } = useLyrics(track);
+  const { status } = useLyrics(track);
   const { mode, size } = useStore(lyricPrefs);
   const [stage, setStage] = useState(false);
+  const [searching, setSearching] = useState(false);
   const file = useRef(null);
   const text = String(track?.lyrics ?? '');
   const timed = useMemo(() => parseLrc(text), [text]);
@@ -48,7 +50,12 @@ export default function Lyrics({ track, time, duration = 0, compact = false }) {
     if (picked && track) await setLyrics(track.id, await picked.text());
     event.target.value = '';
   };
-  const input = <input ref={file} type="file" accept=".lrc,text/plain" hidden onChange={attach} />;
+  const input = (
+    <>
+      <input ref={file} type="file" accept=".lrc,text/plain" hidden onChange={attach} />
+      <LyricsSearch track={track} open={searching} onOpenChange={setSearching} />
+    </>
+  );
 
   if (!track) return null;
 
@@ -60,8 +67,9 @@ export default function Lyrics({ track, time, duration = 0, compact = false }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {track.lyricsSource === 'lrclib' && <span className="font-mono text-[0.68rem] text-bone-faint">{estimated ? tr('Lyrics') : lines.length ? tr('Timed lyrics') : tr('Lyrics')} {tr('from LRCLIB')}</span>}
           {estimated && <span className="font-mono text-[0.68rem] text-bone-faint" title={tr('This song has no timed lyrics, so the lines are spread along the song')}>{tr('Timing is a guess')}</span>}
-          <Link disabled={busy} onClick={() => void find()}>
-            {busy ? tr('Searching…') : tr('Search again')}
+          {track.lyricsSource === 'paste' && <span className="font-mono text-[0.68rem] text-bone-faint">{tr('Pasted by you')}</span>}
+          <Link disabled={busy} onClick={() => setSearching(true)}>
+            {busy ? tr('Searching…') : tr('Find other lyrics')}
           </Link>
           <Link onClick={() => file.current?.click()}>{tr('Use a .lrc file')}</Link>
         </div>
@@ -84,7 +92,7 @@ export default function Lyrics({ track, time, duration = 0, compact = false }) {
     <div className="flex flex-col items-start gap-2" data-lyrics={track.instrumental ? 'instrumental' : 'none'}>
       <p className={message}>{track.instrumental ? tr('An instrumental: there are no words.') : SAY[status] ?? SAY.none}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={() => void find()}>
+        <Button variant="ghost" size="sm" onClick={() => setSearching(true)}>
           {tr('Find lyrics')}
         </Button>
         <Button variant="ghost" size="sm" onClick={() => file.current?.click()}>
