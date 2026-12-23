@@ -59,7 +59,7 @@ export const projects = [
       { label: 'Backend', url: 'https://github.com/SmartCenter-System/BE_SmartCenter' },
       { label: 'Frontend', url: 'https://github.com/SmartCenter-System/FE_SmartCenter' },
     ],
-    cover: null,
+    cover: '/images/smart-center.jpg',
   },
   {
     id: 7,
@@ -100,7 +100,7 @@ export const projects = [
       { label: 'Live', url: 'https://chamyttsvlu.vercel.app/' },
       { label: 'Source', url: gh('cham-y-website') },
     ],
-    cover: null,
+    cover: '/images/cham-y.jpg',
   },
   {
     id: 16,
@@ -145,7 +145,7 @@ export const projects = [
       { label: 'Live', url: 'https://meetly-soon.vercel.app' },
       { label: 'Source', url: 'https://github.com/HKBDU/Meetly' },
     ],
-    cover: null,
+    cover: '/images/meetly.jpg',
   },
   {
     id: 17,
