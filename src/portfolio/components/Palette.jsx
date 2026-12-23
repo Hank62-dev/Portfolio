@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Command } from 'cmdk';
-import { ArrowUpRight, Copy, CornerDownRight, FolderOpen, Languages, SunMoon } from 'lucide-react';
-import { CHAPTERS } from '../data/chapters';
+import { SCENES } from '../data/scenes';
 import { projects, projectHref } from '../data/projects';
 import { profile, socials } from '../../shared/profile';
-import { useTheme } from '../../shared/lib/theme';
 import { pushToast } from '../../shared/ui/Toast';
 import { useLang } from '../i18n';
 
@@ -20,7 +18,6 @@ export const openPalette = () => window.dispatchEvent(new Event(OPEN_EVENT));
 export default function Palette() {
   const [open, setOpen] = useState(false);
   const { c, t, lang, setLang } = useLang();
-  const { toggle } = useTheme();
   const navigate = useNavigate();
   const s = c.story;
 
@@ -47,29 +44,22 @@ export default function Palette() {
   const copyEmail = () => navigator.clipboard?.writeText(profile.email).then(() => pushToast(s.copied, { tone: 'success' }), () => {});
 
   return (
-    <Command.Dialog open={open} onOpenChange={setOpen} label={s.search} filter={match} data-lenis-prevent>
+    <Command.Dialog open={open} onOpenChange={setOpen} label={s.index} filter={match} data-lenis-prevent>
       <Command.Input placeholder={s.searchHint} />
       <Command.List>
         <Command.Empty>{s.noResult}</Command.Empty>
         <Command.Group heading={s.groups.go}>
-          {CHAPTERS.map(({ id }) => (
-            <Command.Item key={id} value={`go ${id} ${s.chapters[id]}`} onSelect={run(() => navigate(id === 'top' ? '/' : `/#${id}`))}>
-              <CornerDownRight size={16} aria-hidden="true" />
-              {s.chapters[id]}
+          {SCENES.map((id) => (
+            <Command.Item key={id} value={`go ${id} ${s.scenes[id]}`} onSelect={run(() => navigate(id === 'top' ? '/' : `/#${id}`))}>
+              {s.scenes[id]}
             </Command.Item>
           ))}
         </Command.Group>
         <Command.Group heading={s.groups.actions}>
           <Command.Item value="copy email chép" onSelect={run(copyEmail)}>
-            <Copy size={16} aria-hidden="true" />
             {s.copyEmail}
           </Command.Item>
-          <Command.Item value="theme dark light sáng tối" onSelect={run(toggle)}>
-            <SunMoon size={16} aria-hidden="true" />
-            {s.toggleTheme}
-          </Command.Item>
           <Command.Item value="language ngôn ngữ english tiếng việt" onSelect={run(() => setLang(lang === 'vi' ? 'en' : 'vi'))}>
-            <Languages size={16} aria-hidden="true" />
             {s.toggleLang}
           </Command.Item>
         </Command.Group>
@@ -78,7 +68,6 @@ export default function Palette() {
             .filter((p) => p.tier !== 'archive')
             .map((p) => (
               <Command.Item key={p.slug} value={`${p.name} ${t(p.kind)}`} onSelect={run(() => navigate(projectHref(p)))}>
-                <FolderOpen size={16} aria-hidden="true" />
                 {p.name}
                 <small>{p.year}</small>
               </Command.Item>
@@ -87,7 +76,6 @@ export default function Palette() {
         <Command.Group heading={s.groups.links}>
           {socials.map((link) => (
             <Command.Item key={link.id} value={link.label} onSelect={run(() => window.open(link.url, '_blank', 'noopener,noreferrer'))}>
-              <ArrowUpRight size={16} aria-hidden="true" />
               {link.label}
             </Command.Item>
           ))}

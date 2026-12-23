@@ -1,11 +1,10 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import '../portfolio/portfolio.css';
-import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/oswald';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
-import '@fontsource/be-vietnam-pro/600.css';
-import '@fontsource-variable/jetbrains-mono';
+import '@fontsource/be-vietnam-pro/300.css';
 import { useLang } from '../portfolio/i18n';
 import { useReveal } from '../portfolio/hooks/useReveal';
 import Nav from '../portfolio/components/Nav';

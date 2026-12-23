@@ -70,15 +70,14 @@ One repository, several programs that share one design system and one build:
 
 ### Portfolio (`/`)
 
-The home page is one request going down the system, chapter by chapter (see [`PORTFOLIO_REDESIGN.md`](PORTFOLIO_REDESIGN.md)).
+The home page is a film in black and white: three acts and the end credits (see [`PORTFOLIO_REDESIGN.md`](PORTFOLIO_REDESIGN.md)).
 
-- **Bilingual** English / Vietnamese; its own colours and self-hosted fonts, light and dark.
-- **Hero**: four layers (interface, service, data, delivery) that pull apart as you scroll, each a door to its chapter.
-- **Work**: stacked project cards; turn one over to see what runs underneath it. Case pages open with a view transition.
-- **Trace bar** showing where you are, and a **Ctrl K / ⌘K** palette that jumps anywhere.
-- **Stack, by evidence**: every tool with the number of projects that use it, generated from `projects.js`.
-- **Activity**: live GitHub data, validated and cached, never padded with made-up numbers.
-- **3D gallery** (loaded only when asked), a **guestbook** and the **storefront**.
+- **Bilingual** English / Vietnamese, one dark look, self-hosted fonts.
+- **Act I, the person**: the portrait under an opening title card.
+- **Act II, what got built**: one project per full screen; its colour comes up as it takes the frame. Case pages open with a view transition.
+- **Act III, night shift**: principles, tools by number of projects, experiments, and the year of commits as lit windows (live GitHub data).
+- **End credits** with contact, the guestbook, the storefront and a 3D gallery behind the scenes.
+- A **timecode** showing where you are, and a **Ctrl K / ⌘K** list of scenes.
 
 ### SpaceHank workspace (`/spacehank`)
 

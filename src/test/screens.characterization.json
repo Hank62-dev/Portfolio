@@ -183,10 +183,9 @@
     "/": {
       "parts": [
         "discover",
-        "github-status",
-        "layer"
+        "github-status"
       ],
-      "heading": "VõGiaHuy"
+      "heading": "VõGia Huy"
     },
     "/projects/smart-center": {
       "parts": [

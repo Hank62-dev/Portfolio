@@ -7,13 +7,6 @@ import { goWithTransition } from '../../lib/transition';
 import ProjectMark from '../../components/ProjectMark';
 import NotFound from '../NotFound';
 
-const BAND = {
-  interface: 'bg-[#4535e8] text-white',
-  service: 'bg-[#ff6b74] text-[#14123b]',
-  data: 'bg-[#ffb31a] text-[#14123b]',
-  delivery: 'bg-[#0a6b4e] text-white',
-};
-
 const ProjectDetail = () => {
   const { key } = useParams();
   const navigate = useNavigate();
@@ -49,7 +42,7 @@ const ProjectDetail = () => {
             <p className="text-fine text-bone-faint">
               {t(project.kind)}, {project.year}
             </p>
-            <h1 className="mt-3 font-display text-[clamp(3rem,1.6rem+6vw,7rem)] leading-[0.98]">{project.name}</h1>
+            <h1 className="mt-3 font-display text-[clamp(3rem,1.2rem+7vw,8.5rem)] leading-[1.1]">{project.name}</h1>
           </div>
           <div>
             <p className="text-lead leading-[1.55] text-bone-dim">{t(project.tagline)}</p>
@@ -110,11 +103,11 @@ const ProjectDetail = () => {
             <h2 id="stk" className="mb-4 font-display text-h3">
               {c.project.stack}
             </h2>
-            <dl className="overflow-hidden rounded-card">
+            <dl className="border-t border-line-strong">
               {LAYERS.map((layer) => (
-                <div key={layer} className={`px-6 py-5 ${BAND[layer]}`}>
-                  <dt className="font-display text-lg font-bold">{c.story.layers[layer]}</dt>
-                  <dd className="mt-1 text-fine leading-relaxed">{project.layers[layer].join(', ') || c.project.nolayer}</dd>
+                <div key={layer} className="border-b border-line py-5">
+                  <dt className="pf-kicker">{c.stack.layers[layer]}</dt>
+                  <dd className="mt-2 leading-relaxed">{project.layers[layer].join(', ') || c.project.nolayer}</dd>
                 </div>
               ))}
             </dl>

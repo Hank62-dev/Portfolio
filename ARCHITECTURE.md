@@ -23,9 +23,9 @@ src/
 │  ├─ styles/    index.css: the Tailwind entry and every design token
 │  └─ profile.js the owner's public facts (the site and the workspace both show them)
 ├─ portfolio/    the public site
-│  ├─ story/    the home page, one file per chapter of the story (see PORTFOLIO_REDESIGN.md)
+│  ├─ film/     the home page, one file per act (see PORTFOLIO_REDESIGN.md)
 │  ├─ pages/ sections/ (gallery, guestbook) scene/ (three.js) motion/ (Lenis) portfolio.css (the site's own look)
-│  ├─ components/  Nav, Palette, Trace, Footer…
+│  ├─ components/  Nav, Palette, Timecode, Footer…
 │  ├─ data/      copy.js (every text, EN and VI), projects.js
 │  ├─ hooks/ lib/ services/ (GitHub, the site's only network code)
 │  └─ i18n.jsx   LangProvider: the language as React state, and the copy

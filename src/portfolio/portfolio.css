@@ -1,443 +1,410 @@
 /* this file can be read before the main stylesheet: the layer order has to be stated here too */
 @layer theme, base, components, utilities;
 
-/* The public site's own look. Every rule hangs off <html data-site="portfolio">, which only the portfolio's pages set
-   (see app/MainLayout.jsx), so the workspace keeps its own. The tokens keep the names the utilities already read. */
+/* The public site's own look: a film in black and white, where colour belongs to the work. Every rule hangs off
+   <html data-site="portfolio">, which only the portfolio's pages set (see app/MainLayout.jsx), so the workspace keeps its own.
+   It is one dark look in either theme. The tokens keep the names the utilities already read. */
 
-:root[data-site='portfolio'] {
-  --pf-iris: #4b3df5;
-  --pf-coral: #ff6b74;
-  --pf-amber: #ffb31a;
-  --pf-jade: #0b7a58;
-  --pf-ink: #14123b;
-  --pf-paper: #eef0f8;
-
-  --font-display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', sans-serif;
+:root[data-site='portfolio'],
+:root[data-site='portfolio'][data-theme='light'] {
+  color-scheme: dark;
+  --font-display: 'Oswald Variable', 'Be Vietnam Pro', sans-serif;
   --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-  --radius-card: 22px;
-  --radius-sm: 10px;
+  --radius-card: 0px;
+  --radius-sm: 0px;
 
-  --color-ink-0: #0e0d26;
-  --color-ink-1: #141334;
-  --color-ink-2: #1b1a42;
-  --color-ink-3: #252354;
-  --color-bone: #eef0f8;
-  --color-bone-dim: #b9bcdc;
-  --color-bone-faint: #969ac2;
-  --color-signal: #9d94ff;
-  --color-signal-soft: rgb(157 148 255 / 0.16);
-  --color-line: rgb(238 240 248 / 0.13);
-  --color-line-strong: rgb(238 240 248 / 0.28);
+  --color-ink-0: #000000;
+  --color-ink-1: #0c0c0c;
+  --color-ink-2: #151515;
+  --color-ink-3: #1f1f1f;
+  --color-bone: #ece9e3;
+  --color-bone-dim: #b4b1ab;
+  --color-bone-faint: #86837d;
+  --color-signal: #ffffff;
+  --color-signal-soft: rgb(255 255 255 / 0.1);
+  --color-line: rgb(255 255 255 / 0.14);
+  --color-line-strong: rgb(255 255 255 / 0.34);
+  --color-wash: #ffffff;
+  --color-shade: #000000;
+  /* unlayered on purpose: index.html paints <html> before the stylesheets arrive, and this must win over that */
+  background: #000000;
 }
 
-:root[data-site='portfolio'][data-theme='light'] {
-  --color-ink-0: #eef0f8;
-  --color-ink-1: #e5e8f4;
-  --color-ink-2: #dadeef;
-  --color-ink-3: #cdd2e8;
-  --color-bone: #14123b;
-  --color-bone-dim: #3f3d66;
-  --color-bone-faint: #55537b;
-  --color-signal: #3a2cd9;
-  --color-signal-soft: rgb(58 44 217 / 0.12);
-  --color-line: rgb(20 18 59 / 0.13);
-  --color-line-strong: rgb(20 18 59 / 0.3);
+:root[data-site='portfolio'] .serif-accent {
+  font-style: normal;
 }
 
 @layer components {
   :root[data-site='portfolio'] :is(h1, h2, h3) {
-    font-weight: 700;
-    letter-spacing: -0.025em;
-  }
-
-  /* A chapter is a sheet laid over the one before it: one layer of the system on top of the next. */
-  .pf-sheet {
-    position: relative;
-    margin-top: -36px;
-    padding-block: clamp(96px, 11vw, 168px) clamp(110px, 12vw, 184px);
-    border-radius: 36px 36px 0 0;
-    background: var(--color-ink-0);
-    color: var(--color-bone);
-  }
-  .pf-sheet.tone-iris,
-  .pf-sheet.tone-jade,
-  .pf-sheet.tone-night {
-    --color-bone: #ffffff;
-    --color-bone-dim: rgb(255 255 255 / 0.86);
-    --color-bone-faint: rgb(255 255 255 / 0.72);
-    --color-line: rgb(255 255 255 / 0.18);
-    --color-line-strong: rgb(255 255 255 / 0.36);
-    --color-signal: #ffd166;
-  }
-  :root[data-site='portfolio'] .pf-sheet.tone-iris {
-    --color-ink-0: #4535e8;
-    --color-ink-1: #3c2dd4;
-    --color-ink-2: #3426bd;
-  }
-  :root[data-site='portfolio'] .pf-sheet.tone-jade {
-    --color-ink-0: #0a6b4e;
-    --color-ink-1: #095c43;
-    --color-ink-2: #074b37;
-  }
-  :root[data-site='portfolio'] .pf-sheet.tone-night {
-    --color-ink-0: #09081c;
-    --color-ink-1: #12112e;
-    --color-ink-2: #1a1940;
-    --color-signal: #ffb31a;
-  }
-  :root[data-site='portfolio'] .pf-sheet.tone-coral {
-    --color-ink-0: #ff6b74;
-    --color-ink-1: #ff7f87;
-    --color-ink-2: #f95a64;
-    --color-bone: #14123b;
-    --color-bone-dim: #241a45;
-    --color-bone-faint: #33204a;
-    --color-line: rgb(20 18 59 / 0.2);
-    --color-line-strong: rgb(20 18 59 / 0.42);
-    --color-signal: #14123b;
-  }
-
-  .pf-title {
-    max-width: 16ch;
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 1.4rem + 4.6vw, 5.6rem);
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .pf-gutter {
+    padding-inline: clamp(20px, 5vw, 80px);
+  }
+  .pf-block {
+    padding-block: clamp(110px, 18vh, 220px);
+  }
+  .pf-kicker {
+    font-size: 0.74rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-bone-faint);
+  }
+  .pf-title {
+    max-width: 14ch;
+    font-size: clamp(3rem, 1rem + 7vw, 8.5rem);
+    line-height: 1.08;
+  }
+  .pf-sub {
+    font-size: clamp(1.7rem, 1.2rem + 1.4vw, 2.6rem);
+    line-height: 1.2;
+  }
+  .pf-figure {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 1.4rem + 4.6vw, 6.4rem);
     line-height: 1;
   }
-  .pf-lede {
-    max-width: 52ch;
-    margin-top: 20px;
-    font-size: var(--text-lead);
-    line-height: 1.6;
-    color: var(--color-bone-dim);
-  }
 
+  /* ── controls: square, hairline, the fill wipes in ── */
   .pf-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 9px;
-    min-height: 46px;
-    padding: 0 22px;
-    border: 1.5px solid var(--color-bone);
-    border-radius: 999px;
-    font-weight: 600;
-    font-size: 0.95rem;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 26px;
+    border: 1px solid var(--color-line-strong);
+    background: linear-gradient(var(--color-bone), var(--color-bone)) no-repeat left / 0% 100%;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
     color: var(--color-bone);
-    transition: transform 0.18s var(--ease-out-expo), background-color 0.2s, color 0.2s;
+    transition: background-size 0.45s var(--ease-out-expo), color 0.25s, border-color 0.25s;
   }
-  .pf-btn:hover {
-    background: var(--color-bone);
-    color: var(--color-ink-0);
-  }
-  .pf-btn:active {
-    transform: scale(0.97);
+  .pf-btn:hover,
+  .pf-btn:focus-visible {
+    border-color: var(--color-bone);
+    background-size: 100% 100%;
+    color: #000;
   }
   .pf-btn.is-solid {
-    background: var(--color-bone);
-    color: var(--color-ink-0);
+    border-color: var(--color-bone);
+    background-color: var(--color-bone);
+    background-image: linear-gradient(#000, #000);
+    color: #000;
   }
-  .pf-btn.is-solid:hover {
-    background: var(--color-signal);
-    border-color: var(--color-signal);
+  .pf-btn.is-solid:hover,
+  .pf-btn.is-solid:focus-visible {
+    color: var(--color-bone);
   }
-  .pf-btn svg {
-    transition: transform 0.2s var(--ease-out-expo);
-  }
-  .pf-btn:hover svg {
-    transform: translate(2px, -2px);
-  }
-
-  .pf-chip {
+  .pf-link {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 5px 12px;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 999px;
-    font-size: 0.84rem;
-    line-height: 1.4;
+    gap: 6px;
+    padding-bottom: 4px;
+    background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
+    font-family: var(--font-display);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: background-size 0.45s var(--ease-out-expo);
+  }
+  .pf-link:hover,
+  .pf-link:focus-visible {
+    background-size: 100% 1px;
   }
 
-  /* ── the floating bar ── */
-  .pf-pill {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    padding: 5px;
-    border-radius: 999px;
-    background: color-mix(in srgb, #14123b 88%, transparent);
-    color: #fff;
-    box-shadow: 0 8px 30px -12px rgb(6 5 25 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.12);
-    backdrop-filter: blur(14px);
-  }
-  .pf-pill > a,
-  .pf-pill > button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-width: 38px;
-    height: 38px;
-    padding: 0 13px;
-    border-radius: 999px;
-    font-size: 0.86rem;
-    font-weight: 500;
-    transition: background-color 0.18s;
-  }
-  .pf-pill > a:hover,
-  .pf-pill > button:hover {
-    background: rgb(255 255 255 / 0.14);
-  }
-
-  /* ── the trace: where the reader is, as spans of one request ── */
-  .pf-trace {
+  /* ── bar and timecode ── */
+  .pf-nav {
     position: fixed;
-    bottom: max(14px, env(safe-area-inset-bottom));
-    left: 50%;
-    z-index: 70;
-    translate: -50% 0;
-  }
-  .pf-trace button {
-    position: relative;
+    inset: 0 0 auto;
+    z-index: 80;
     display: flex;
     align-items: center;
-    height: 34px;
-    padding: 0 5px;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px clamp(20px, 5vw, 80px);
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(#000 60%, transparent);
   }
-  .pf-trace i {
+  .pf-nav nav {
+    display: flex;
+    gap: clamp(16px, 2.6vw, 38px);
+  }
+  .pf-nav :is(a, button) {
+    padding: 6px 0;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    opacity: 0.9;
+  }
+  .pf-nav :is(a, button):hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 7px;
+  }
+  .pf-timecode {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 70;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px clamp(20px, 5vw, 80px) max(14px, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, #000 55%);
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    text-align: left;
+  }
+  .pf-timecode time {
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-timecode i {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: var(--color-bone);
+  }
+
+  /* ── opening ── */
+  .pf-portrait {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(62vw, 900px);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 40%);
+  }
+  .pf-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+    filter: grayscale(1) contrast(1.14);
+  }
+  .pf-mask {
+    display: block;
+    overflow: hidden;
+    padding-top: 0.14em; /* room for the accents of Võ */
+    margin-top: -0.1em;
+  }
+  .pf-name {
+    font-size: clamp(4.4rem, min(17vw, 24svh), 17rem);
+    font-weight: 600 !important;
+    line-height: 1.04;
+  }
+  .pf-cue {
+    position: absolute;
+    right: clamp(20px, 5vw, 80px);
+    bottom: 56px;
+  }
+  @media (max-width: 760px) {
+    .pf-portrait {
+      width: 100%;
+      mask-image: linear-gradient(#000 45%, transparent 92%);
+    }
+    .pf-cue {
+      display: none;
+    }
+  }
+
+  /* ── act II: one project, one scene ── */
+  .pf-scene {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 28px;
+    padding: 84px clamp(20px, 5vw, 80px) 64px;
+    background: #000;
+    border-top: 1px solid var(--color-line);
+  }
+  .pf-frame {
     position: relative;
     display: block;
-    width: 22px;
-    height: 6px;
     overflow: hidden;
-    border-radius: 6px;
-    background: rgb(255 255 255 / 0.22);
-    transition: width 0.45s var(--ease-out-expo);
+    aspect-ratio: 16 / 10;
   }
-  .pf-trace button[aria-current] i {
-    width: 62px;
-  }
-  .pf-trace i b {
+  .pf-frame img {
     position: absolute;
     inset: 0;
-    transform-origin: left;
-    background: var(--span);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
   }
-  .pf-trace span {
-    overflow: hidden;
-    max-width: 0;
-    white-space: nowrap;
-    transition: max-width 0.45s var(--ease-out-expo), margin 0.45s var(--ease-out-expo);
+  .pf-slate {
+    display: grid;
+    gap: 18px;
   }
-  .pf-trace button[aria-current] span {
-    max-width: 130px;
-    margin-left: 8px;
+  .pf-work {
+    margin-top: 6px;
+    font-size: clamp(2.8rem, 1rem + 5.4vw, 6.8rem);
+    line-height: 1.12;
   }
-  @media (max-width: 560px) {
-    .pf-trace i {
-      width: 14px;
+  @media (min-width: 900px) {
+    .pf-slate {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 56px;
     }
-    .pf-trace button[aria-current] i {
-      width: 34px;
+  }
+  @media (min-width: 900px) and (min-height: 620px) {
+    .pf-scene {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      /* the scene holds still for a while before the next one slides over it */
+      margin-bottom: 70svh;
     }
-    .pf-trace button {
-      padding: 0 3px;
+    .pf-scene:last-child {
+      margin-bottom: 0;
+    }
+    .pf-frame {
+      aspect-ratio: auto;
     }
   }
 
-  /* ── command palette ── */
+  /* ── lists ── */
+  .pf-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 24px;
+    align-items: baseline;
+    padding: 20px 0;
+    transition: padding 0.45s var(--ease-out-expo), background-color 0.25s, color 0.25s;
+  }
+  .pf-row b {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .pf-row span {
+    grid-column: 1 / -1;
+    font-weight: 300;
+    opacity: 0.72;
+  }
+  .pf-row em {
+    grid-area: 1 / 2;
+    font-style: normal;
+    opacity: 0.6;
+  }
+  a.pf-row:hover,
+  a.pf-row:focus-visible {
+    padding-inline: 18px;
+    background: var(--color-bone);
+    color: #000;
+  }
+  .pf-peek {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: top;
+    animation: fade-in 0.5s var(--ease-out-expo);
+  }
+  .pf-tool {
+    font-size: 1.05rem;
+    font-weight: 300;
+  }
+  .pf-tool sup {
+    margin-left: 3px;
+    color: var(--color-bone-faint);
+  }
+
+  /* ── credits ── */
+  .pf-credit dt {
+    font-size: 0.74rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-bone-faint);
+  }
+  .pf-credit dd {
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 1rem + 1.4vw, 2.2rem);
+    line-height: 1.4;
+  }
+  .pf-mail {
+    display: block;
+    margin-top: 40px;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 0.2rem + 5.6vw, 6.4rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .pf-mail:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 12px;
+  }
+
+  /* ── the list of scenes (⌘K) ── */
   [cmdk-overlay] {
     position: fixed;
     inset: 0;
     z-index: 110;
-    background: rgb(7 6 26 / 0.62);
-    backdrop-filter: blur(6px);
+    background: rgb(0 0 0 / 0.86);
   }
   [cmdk-dialog] {
     position: fixed;
     top: 12vh;
     left: 50%;
     z-index: 111;
-    width: min(580px, calc(100vw - 24px));
+    width: min(640px, calc(100vw - 24px));
     translate: -50% 0;
-    overflow: hidden;
     border: 1px solid var(--color-line-strong);
-    border-radius: 20px;
-    background: var(--color-ink-1);
+    background: #000;
     color: var(--color-bone);
-    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.6);
-    animation: pop-in 0.22s var(--ease-out-expo);
+    animation: fade-in 0.25s var(--ease-out-expo);
   }
   [cmdk-input] {
     width: 100%;
-    padding: 18px 20px;
+    padding: 20px 24px;
     border-bottom: 1px solid var(--color-line);
     background: transparent;
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 300;
     outline: none;
   }
   [cmdk-list] {
-    max-height: min(52vh, 430px);
+    max-height: min(54vh, 460px);
     overflow-y: auto;
-    padding: 8px;
+    padding-bottom: 8px;
   }
   [cmdk-group-heading] {
-    padding: 10px 12px 4px;
-    font-size: 0.78rem;
+    padding: 18px 24px 6px;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
     color: var(--color-bone-faint);
   }
   [cmdk-item] {
     display: flex;
-    align-items: center;
+    justify-content: space-between;
     gap: 12px;
-    padding: 11px 12px;
-    border-radius: 12px;
+    padding: 10px 24px;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    text-transform: uppercase;
     cursor: pointer;
   }
   [cmdk-item][data-selected='true'] {
-    background: var(--color-signal-soft);
-    color: var(--color-signal);
+    background: var(--color-bone);
+    color: #000;
   }
   [cmdk-item] small {
-    margin-left: auto;
-    color: var(--color-bone-faint);
+    opacity: 0.6;
   }
   [cmdk-empty] {
-    padding: 24px;
+    padding: 28px;
     text-align: center;
     color: var(--color-bone-faint);
   }
-}
-
-@layer components {
-  /* ── hero: the four layers, seen from a corner ── */
-  .pf-stack {
-    display: grid;
-    place-items: center;
-    height: 560px;
-    perspective: 1600px;
-  }
-  .pf-plane {
-    grid-area: 1 / 1;
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: space-between;
-    gap: 14px;
-    width: 290px;
-    height: 290px;
-    padding: 24px;
-    border-radius: 28px;
-    box-shadow: -18px 24px 40px -24px rgb(6 5 25 / 0.55), inset 0 0 0 1.5px rgb(255 255 255 / 0.3);
-  }
-  @media (max-width: 1000px) {
-    .pf-stack {
-      height: 440px;
-      scale: 0.82;
-    }
-  }
-
-  /* ── a project: stacked cards, each one stopping just under the one before ── */
-  .pf-card {
-    --color-bone: #14123b;
-    --color-bone-dim: #3f3d66;
-    --color-bone-faint: #55537b;
-    --color-ink-0: #ffffff;
-    --color-line-strong: rgb(20 18 59 / 0.28);
-    --color-signal: #3a2cd9;
-    display: grid;
-    overflow: hidden;
-    border-radius: 28px;
-    background: #fff;
-    color: var(--color-bone);
-    box-shadow: 0 -12px 40px -24px rgb(6 5 25 / 0.5);
-  }
-  .pf-card:focus-within {
-    z-index: 2;
-  }
-  .pf-face {
-    position: relative;
-    order: -1;
-    min-height: 240px;
-    overflow: hidden;
-    background: #e5e8f4;
-  }
-  .pf-face > a > img,
-  .pf-face > a > svg {
-    position: absolute;
-    inset: 0;
-  }
-  @media (min-width: 860px) {
-    .pf-card {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      min-height: min(520px, calc(100svh - 230px));
-    }
-    .pf-face {
-      order: 0;
-    }
-  }
-  @media (min-width: 860px) and (min-height: 680px) {
-    .pf-card {
-      position: sticky;
-      top: calc(88px + var(--i) * 16px);
-    }
-  }
-  .pf-under {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-rows: repeat(4, 1fr);
-    clip-path: inset(100% 0 0 0);
-    visibility: hidden;
-    transition: clip-path 0.6s var(--ease-out-expo), visibility 0s 0.6s;
-  }
-  .pf-under.is-open {
-    clip-path: inset(0);
-    visibility: visible;
-    transition: clip-path 0.6s var(--ease-out-expo);
-  }
-  .pf-under > div {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-    overflow-y: auto;
-    padding: 6px 22px;
-  }
-  .pf-under dt {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.1rem;
-  }
-  .pf-under dd {
-    font-size: 0.86rem;
-    line-height: 1.45;
-  }
-  .pf-under [data-layer='interface'] {
-    background: #4535e8;
-    color: #fff;
-  }
-  .pf-under [data-layer='service'] {
-    background: #ff6b74;
-    color: #14123b;
-  }
-  .pf-under [data-layer='data'] {
-    background: #ffb31a;
-    color: #14123b;
-  }
-  .pf-under [data-layer='delivery'] {
-    background: #0a6b4e;
-    color: #fff;
-  }
-}
-
-/* unlayered on purpose: index.html paints <html> before the stylesheets arrive, and these must win over that */
-:root[data-site='portfolio'],
-:root[data-site='portfolio'][data-theme='light'] {
-  background: var(--color-ink-0);
-}
-:root[data-site='portfolio'] .serif-accent {
-  font-style: normal;
 }
