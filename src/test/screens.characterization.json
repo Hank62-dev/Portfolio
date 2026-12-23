@@ -190,8 +190,7 @@
     },
     "/projects/smart-center": {
       "parts": [
-        "discover",
-        "fold"
+        "discover"
       ],
       "heading": "SmartCenter"
     },

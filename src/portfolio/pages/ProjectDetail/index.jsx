@@ -1,22 +1,22 @@
-import { useLayoutEffect, useRef } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { flight } from '../../motion/flight';
-import { gsap, MOTION } from '../../motion/gsap';
-import LiquidImage from '../../motion/LiquidImage';
-import { useGsap } from '../../motion/useGsap';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { LAYERS, byTier, getProject, projectHref } from '../../data/projects';
 import { useLang } from '../../i18n';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import Button from '../../../shared/ui/Button';
+import { goWithTransition } from '../../lib/transition';
 import ProjectMark from '../../components/ProjectMark';
-import Badge from '../../../shared/ui/Badge';
 import NotFound from '../NotFound';
 
-const H2 =
-  'mb-4 border-b border-line pb-3 font-mono text-fine font-medium tracking-[0.08em] text-bone-faint uppercase';
+const BAND = {
+  interface: 'bg-[#4535e8] text-white',
+  service: 'bg-[#ff6b74] text-[#14123b]',
+  data: 'bg-[#ffb31a] text-[#14123b]',
+  delivery: 'bg-[#0a6b4e] text-white',
+};
 
 const ProjectDetail = () => {
   const { key } = useParams();
+  const navigate = useNavigate();
   const { c, t } = useLang();
   const project = getProject(key);
 
@@ -25,176 +25,96 @@ const ProjectDetail = () => {
     description: project ? t(project.summary) : c.project.notFoundBody,
   });
 
-  const cover = useRef(null);
-
-  // A picture flew here from the page before (see motion/flight.js): a copy of it travels from where it
-  // was to where the cover is, and the cover shows once it lands.
-  useLayoutEffect(() => {
-    const trip = flight.take();
-    const img = cover.current;
-    if (!trip || !img) return undefined;
-    const clone = document.createElement('img');
-    clone.src = trip.src;
-    clone.alt = '';
-    clone.setAttribute('aria-hidden', 'true');
-    Object.assign(clone.style, {
-      position: 'fixed',
-      zIndex: 96,
-      left: `${trip.rect.left}px`,
-      top: `${trip.rect.top}px`,
-      width: `${trip.rect.width}px`,
-      height: `${trip.rect.height}px`,
-      objectFit: 'cover',
-      objectPosition: 'left top',
-      borderRadius: trip.radius,
-      pointerEvents: 'none',
-      boxShadow: '0 40px 120px -20px rgb(0 0 0 / 0.6)',
-    });
-    document.body.appendChild(clone);
-    img.style.visibility = 'hidden';
-    let tween = null;
-    // the page scrolls to the top on the next frame: measure where the cover is after that
-    let raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(() => {
-        const to = img.getBoundingClientRect();
-        tween = gsap.to(clone, {
-          left: to.left,
-          top: to.top,
-          width: to.width,
-          height: to.height,
-          borderRadius: getComputedStyle(img.parentElement).borderRadius,
-          duration: 1.15,
-          ease: 'expo.inOut',
-          onComplete: () => {
-            img.style.visibility = '';
-            gsap.to(clone, { opacity: 0, duration: 0.3, onComplete: () => clone.remove() });
-          },
-        });
-      });
-    });
-    return () => {
-      cancelAnimationFrame(raf);
-      tween?.kill();
-      clone.remove();
-      img.style.visibility = '';
-    };
-  }, [project?.slug]);
-
-  // the cover folds back like a page as it scrolls away
-  const fold = useGsap(({ scope: ref, mm }) => {
-    mm.add(MOTION, () => {
-      const frame = ref.current?.querySelector('[data-fold]');
-      if (!frame) return;
-      gsap.to(frame, {
-        rotateX: 24,
-        scale: 0.9,
-        opacity: 0.55,
-        transformOrigin: '50% 100%',
-        transformPerspective: 1400,
-        ease: 'none',
-        scrollTrigger: { trigger: frame, start: 'top 20%', end: 'bottom top', scrub: true },
-      });
-    });
-  }, [project?.slug]);
-
   if (!project) return <NotFound variant="project" />;
 
   const sequence = [...byTier('featured'), ...byTier('lab')];
   const index = sequence.findIndex((p) => p.slug === project.slug);
   const next = index >= 0 ? sequence[(index + 1) % sequence.length] : null;
+  const openNext = (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    goWithTransition(navigate, projectHref(next));
+  };
 
   return (
-    <article ref={fold} className="pt-[calc(var(--spacing-header)+40px)] pb-section">
+    <article className="pt-28 pb-28">
       <div className="wrap">
-        <Link
-          to="/#work"
-          className="inline-flex gap-2 py-2 font-mono text-fine text-bone-dim transition-colors hover:text-signal"
-        >
-          <span aria-hidden="true">←</span> {c.project.back}
+        <Link to="/#work" className="inline-flex items-center gap-2 py-2 text-fine text-bone-dim hover:text-signal">
+          <ArrowLeft size={15} aria-hidden="true" />
+          {c.project.back}
         </Link>
 
-        <header className="pt-[clamp(32px,6vw,72px)] pb-[clamp(32px,5vw,56px)]">
-          <p className="font-mono text-fine tracking-[0.08em] text-signal uppercase">
-            {t(project.kind)} · {project.year}
-          </p>
-          <h1 className="mt-4 mb-5 font-display text-display">{project.name}</h1>
-          <p className="max-w-[40ch] font-display text-h3 leading-[1.2] text-bone-dim">{t(project.tagline)}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {project.links.map((l, i) => (
-              <Button fill key={l.url} href={l.url} variant={i === 0 ? 'primary' : 'ghost'} icon="↗">
-                {l.label === 'Live' ? c.work.live : l.label}
-              </Button>
-            ))}
+        <header className="grid gap-7 py-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <div>
+            <p className="text-fine text-bone-faint">
+              {t(project.kind)}, {project.year}
+            </p>
+            <h1 className="mt-3 font-display text-[clamp(3rem,1.6rem+6vw,7rem)] leading-[0.98]">{project.name}</h1>
+          </div>
+          <div>
+            <p className="text-lead leading-[1.55] text-bone-dim">{t(project.tagline)}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {project.links.map((l, i) => (
+                <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className={i === 0 ? 'pf-btn is-solid' : 'pf-btn'}>
+                  {l.label === 'Live' ? c.work.live : l.label}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
           </div>
         </header>
 
-        <div data-fold className="relative aspect-[16/8] overflow-hidden rounded-card border border-line-strong bg-ink-2 will-change-transform">
+        <div className="aspect-[16/10] overflow-hidden rounded-card border border-line-strong bg-ink-2">
           {project.cover ? (
-            <LiquidImage
-              ref={cover}
-              src={project.cover}
-              alt=""
-              width="1600"
-              height="900"
-              className="size-full object-cover object-left-top"
-            />
+            <img src={project.cover} alt="" width="1440" height="900" className="size-full object-cover object-top" style={{ viewTransitionName: `cover-${project.slug}` }} />
           ) : (
             <ProjectMark project={project} label="" />
           )}
         </div>
 
-        <div className="mt-[clamp(48px,7vw,96px)] grid gap-14 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-24">
-          <div className="grid max-w-[68ch] gap-12 text-bone-dim">
+        <div className="mt-16 grid gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
+          <div className="grid max-w-[68ch] content-start gap-12">
             <section aria-labelledby="ov">
-              <h2 id="ov" className={H2}>
+              <h2 id="ov" className="mb-4 font-display text-h3">
                 {c.project.overview}
               </h2>
-              <p className="text-lead leading-[1.6] text-bone">{t(project.summary)}</p>
+              <p className="text-lead leading-[1.65]">{t(project.summary)}</p>
             </section>
 
             {project.role && (
               <section aria-labelledby="role">
-                <h2 id="role" className={H2}>
+                <h2 id="role" className="mb-4 font-display text-h3">
                   {c.project.role}
                 </h2>
-                <p>{t(project.role)}</p>
+                <p className="text-bone-dim">{t(project.role)}</p>
               </section>
             )}
 
             {project.decisions.length > 0 && (
               <section aria-labelledby="notes">
-                <h2 id="notes" className={H2}>
+                <h2 id="notes" className="mb-2 font-display text-h3">
                   {c.project.decisions}
                 </h2>
-                <ol>
-                  {project.decisions.map((d, i) => (
-                    <li key={d.en} className="grid grid-cols-[40px_1fr] border-b border-line py-4">
-                      <span className="pt-[0.2em] font-mono text-fine text-signal">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <p>{t(d)}</p>
+                <ul>
+                  {project.decisions.map((d) => (
+                    <li key={d.en} className="border-b border-line py-5 text-bone-dim">
+                      {t(d)}
                     </li>
                   ))}
-                </ol>
+                </ul>
               </section>
             )}
           </div>
 
-          <aside aria-labelledby="stk">
-            <h2 id="stk" className={H2}>
+          <aside aria-labelledby="stk" className="lg:sticky lg:top-24 lg:self-start">
+            <h2 id="stk" className="mb-4 font-display text-h3">
               {c.project.stack}
             </h2>
-            <dl className="grid gap-5">
+            <dl className="overflow-hidden rounded-card">
               {LAYERS.map((layer) => (
-                <div key={layer}>
-                  <dt className="mb-2 font-display text-lead">{c.stack.layers[layer]}</dt>
-                  <dd className="flex flex-wrap gap-1.5">
-                    {project.layers[layer].length ? (
-                      project.layers[layer].map((tech) => <Badge key={tech}>{tech}</Badge>)
-                    ) : (
-                      <span className="text-bone-faint">{c.project.nolayer}</span>
-                    )}
-                  </dd>
+                <div key={layer} className={`px-6 py-5 ${BAND[layer]}`}>
+                  <dt className="font-display text-lg font-bold">{c.story.layers[layer]}</dt>
+                  <dd className="mt-1 text-fine leading-relaxed">{project.layers[layer].join(', ') || c.project.nolayer}</dd>
                 </div>
               ))}
             </dl>
@@ -202,14 +122,12 @@ const ProjectDetail = () => {
         </div>
 
         {next && (
-          <Link
-            to={projectHref(next)}
-            className="group mt-[clamp(64px,9vw,120px)] grid gap-2 border-y border-line-strong py-8 text-bone-dim"
-          >
-            <span className="mono">{c.project.next}</span>
-            <span className="font-display text-h2 leading-none text-bone transition-colors duration-200 group-hover:text-signal">
-              {next.name} <span aria-hidden="true">→</span>
+          <Link to={projectHref(next)} onClick={openNext} className="group mt-24 flex items-center justify-between gap-6 rounded-card bg-ink-1 p-7 transition-colors hover:bg-ink-2 sm:p-10">
+            <span>
+              <span className="block text-fine text-bone-faint">{c.project.next}</span>
+              <span className="mt-1 block font-display text-h2 leading-none font-bold">{next.name}</span>
             </span>
+            <ArrowRight size={34} className="shrink-0 transition-transform group-hover:translate-x-2" aria-hidden="true" />
           </Link>
         )}
       </div>
