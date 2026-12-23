@@ -216,59 +216,334 @@
     }
   }
 
-  /* ── act II: one project, one scene ── */
-  .pf-scene {
+  /* ── the held screen: the scroll runs the film ── */
+  .pf-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: #000;
+  }
+
+  /* the leader */
+  .pf-dial {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(56vmin, 520px);
+    aspect-ratio: 1;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+  }
+  .pf-dial::before,
+  .pf-dial::after {
+    content: '';
+    position: absolute;
+    background: var(--color-line);
+  }
+  .pf-dial::before {
+    inset: 50% -40vw auto;
+    height: 1px;
+  }
+  .pf-dial::after {
+    inset: -30vh auto -30vh 50%;
+    width: 1px;
+  }
+  .pf-dial i {
+    position: absolute;
+    inset: 22px;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+  }
+  .pf-dial b {
+    font-family: var(--font-display);
+    font-size: min(30vmin, 280px);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  /* the reel: screen on top, words in the bar underneath */
+  .pf-reel {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
-    gap: 28px;
-    padding: 84px clamp(20px, 5vw, 80px) 64px;
-    background: #000;
-    border-top: 1px solid var(--color-line);
+    gap: 22px;
+    padding: 76px 0 58px;
   }
-  .pf-frame {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 16 / 10;
+  .pf-glow {
+    position: absolute;
+    inset: -8%;
+    width: 116%;
+    height: 116%;
+    object-fit: cover;
+    filter: blur(80px) saturate(1.3);
+    opacity: 0.3;
   }
-  .pf-frame img {
+  .pf-shot {
     position: absolute;
     inset: 0;
+    container-type: size;
+  }
+  .pf-screen {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(100cqw - clamp(40px, 8vw, 140px), 100cqh * var(--ratio));
+    height: min(100cqh, (100cqw - clamp(40px, 8vw, 140px)) / var(--ratio));
+    overflow: hidden;
+    box-shadow: 0 30px 90px -20px #000;
+  }
+  .pf-screen img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: top;
   }
+  .pf-bigname {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-inline: 3vw;
+    font-family: var(--font-display);
+    font-size: clamp(3.6rem, 9.5vw, 12rem);
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 8px 40px rgb(0 0 0 / 0.6);
+    pointer-events: none;
+  }
   .pf-slate {
     display: grid;
-    gap: 18px;
+    gap: 16px;
   }
   .pf-work {
-    margin-top: 6px;
-    font-size: clamp(2.8rem, 1rem + 5.4vw, 6.8rem);
+    margin-top: 4px;
+    font-size: clamp(2.4rem, 1rem + 3.2vw, 4.8rem);
     line-height: 1.12;
+  }
+  .pf-subtitle {
+    margin-top: 8px;
+    font-size: var(--text-fine);
+    font-style: italic;
+    color: var(--color-bone-faint);
   }
   @media (min-width: 900px) {
     .pf-slate {
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) auto;
       align-items: end;
-      gap: 56px;
+      gap: 44px;
+      min-height: 128px;
+    }
+    .pf-slate .pf-btn {
+      padding-inline: 18px;
     }
   }
-  @media (min-width: 900px) and (min-height: 620px) {
-    .pf-scene {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      /* the scene holds still for a while before the next one slides over it */
-      margin-bottom: 70svh;
+  @media (max-height: 720px) {
+    .pf-reel {
+      gap: 10px;
+      padding: 62px 0 44px;
     }
-    .pf-scene:last-child {
-      margin-bottom: 0;
+    .pf-reel .pf-subtitle {
+      display: none;
     }
-    .pf-frame {
-      aspect-ratio: auto;
+    .pf-reel .pf-slate {
+      min-height: 0;
     }
+    .pf-reel .pf-work {
+      font-size: 2.2rem;
+    }
+    .pf-reelmarks {
+      margin-top: 6px;
+    }
+  }
+  .pf-reelmarks {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .pf-reelmarks li {
+    flex: 1;
+  }
+  .pf-reelmarks button {
+    display: block;
+    width: 100%;
+    height: 14px;
+    background: linear-gradient(var(--color-line-strong), var(--color-line-strong)) no-repeat center / 100% 2px;
+  }
+  .pf-reelmarks button[aria-current] {
+    background-image: linear-gradient(#fff, #fff);
+  }
+
+  /* the strip of film, with its sprocket holes */
+  .pf-film {
+    display: flex;
+    width: max-content;
+    gap: 14px;
+    padding: 34px clamp(20px, 5vw, 80px);
+    background:
+      repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 30px) left 8px / 100% 13px no-repeat,
+      repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 30px) left calc(100% - 8px) / 100% 13px no-repeat,
+      #1a1a1a;
+  }
+  .pf-film li {
+    width: min(78vw, 440px);
+    flex: none;
+    scroll-snap-align: center;
+  }
+  .pf-still {
+    display: block;
+    height: 100%;
+    padding: 10px 10px 18px;
+    background: #000;
+  }
+  .pf-still-picture {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: #111;
+  }
+  .pf-still-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    filter: grayscale(1);
+    transition: filter 0.6s, scale 0.9s var(--ease-out-expo);
+  }
+  .pf-still:hover img,
+  .pf-still:focus-visible img {
+    filter: none;
+    scale: 1.05;
+  }
+  .pf-still-picture b {
+    padding: 0 18px;
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--color-bone-dim);
+  }
+  .pf-still strong {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .pf-still-note {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--text-fine);
+    font-weight: 300;
+    color: var(--color-bone-faint);
+  }
+
+  /* title cards */
+  .pf-intertitle {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+    width: min(1100px, calc(100vw - 80px));
+    padding: clamp(48px, 9vh, 110px) 40px;
+    border: 1px solid var(--color-line-strong);
+    outline: 1px solid var(--color-line);
+    outline-offset: 10px;
+    text-align: center;
+  }
+  .pf-intertitle p {
+    max-width: 44ch;
+    font-size: var(--text-lead);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--color-bone-dim);
+  }
+  .pf-intertitle.is-flat {
+    grid-area: auto;
+    width: auto;
+    gap: 14px;
+    padding: 32px 22px;
+  }
+
+  /* the cast */
+  .pf-casting {
+    position: relative;
+    isolation: isolate;
+  }
+  .pf-poster {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) brightness(0.22);
+    mask-image: linear-gradient(transparent, #000 20% 80%, transparent);
+    animation: fade-in 0.6s var(--ease-out-expo);
+  }
+  .pf-role {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 12px 0;
+    text-align: center;
+    transition: opacity 0.3s;
+  }
+  .pf-role b {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 1rem + 3.6vw, 5rem);
+    font-weight: 500;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .pf-role span {
+    font-size: var(--text-fine);
+    color: var(--color-bone-faint);
+  }
+  .pf-role span:first-child {
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+  }
+  @media (min-width: 900px) {
+    .pf-role {
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 48px;
+    }
+    .pf-role span:first-child {
+      justify-self: end;
+    }
+    .pf-role span:last-child {
+      justify-self: start;
+      text-align: left;
+    }
+  }
+  ul:hover > .pf-role:not(:hover) {
+    opacity: 0.28 !important;
+  }
+
+  /* the city */
+  .pf-city {
+    display: block;
+    width: 100%;
+    height: clamp(260px, 52vh, 520px);
+    margin-top: 48px;
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+
+  .pf-fin {
+    margin-top: 110px;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    letter-spacing: 0.6em;
+    text-transform: uppercase;
+    color: var(--color-bone-faint);
   }
 
   /* ── lists ── */
@@ -302,22 +577,6 @@
     background: var(--color-bone);
     color: #000;
   }
-  .pf-peek {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    object-position: top;
-    animation: fade-in 0.5s var(--ease-out-expo);
-  }
-  .pf-tool {
-    font-size: 1.05rem;
-    font-weight: 300;
-  }
-  .pf-tool sup {
-    margin-left: 3px;
-    color: var(--color-bone-faint);
-  }
-
   /* ── credits ── */
   .pf-credit dt {
     font-size: 0.74rem;

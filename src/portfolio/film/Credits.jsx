@@ -97,6 +97,7 @@ export default function Credits() {
           </Link>
         ))}
       </div>
+      <p className="pf-fin">{s.fin}</p>
       {open && (
         <div className="mt-10 text-left">
           <Suspense fallback={<p role="status">…</p>}>{open === 'gallery' ? <Gallery /> : <Guestbook />}</Suspense>
