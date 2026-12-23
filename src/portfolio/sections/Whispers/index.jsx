@@ -3,8 +3,6 @@ import { useLang } from '../../i18n';
 import { clsx, timeAgo } from '../../../shared/lib/format';
 import { burst } from '../../motion/burst';
 import { sound } from '../../motion/sound';
-import { gsap, MOTION } from '../../motion/gsap';
-import { useGsap } from '../../motion/useGsap';
 import { fetchWhispers, flagOf, guessCountry, sendWhisper } from '../../services/whispersService';
 import Sky from './Sky';
 
@@ -49,20 +47,6 @@ const Whispers = () => {
   useEffect(() => {
     if (pending) input.current?.focus();
   }, [pending]);
-
-  const scope = useGsap(({ scope: ref, mm }) => {
-    mm.add(MOTION, () => {
-      gsap.from(ref.current.querySelectorAll('[data-whisper-fade]'), {
-        y: 36,
-        opacity: 0,
-        duration: 1.1,
-        ease: 'expo.out',
-        stagger: 0.1,
-        scrollTrigger: { trigger: ref.current, start: 'top 75%', once: true },
-      });
-      gsap.fromTo(ref.current.querySelector('[data-sky]'), { clipPath: 'inset(18% 8% 18% 8% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', ease: 'none', scrollTrigger: { trigger: ref.current.querySelector('[data-sky]'), start: 'top bottom', end: 'top 35%', scrub: true } });
-    });
-  }, []);
 
   const at = (e) => {
     const r = sky.current.getBoundingClientRect();
@@ -122,21 +106,15 @@ const Whispers = () => {
   const tip = hovered ?? null;
 
   return (
-    <section id="whispers" ref={scope} className="relative py-section" aria-labelledby="whispers-title">
-      <div className="wrap">
+    <div id="whispers">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p data-whisper-fade className="mb-4 font-mono text-[0.72rem] tracking-[0.1em] text-signal uppercase">
-              {w.label}
-            </p>
-            <h2 data-whisper-fade id="whispers-title" className="font-display text-h2 leading-[1.02]">
-              {w.title}
-            </h2>
-            <p data-whisper-fade className="mt-4 max-w-[52ch] text-bone-dim">
+            <h3 className="font-display text-h3">{w.title}</h3>
+            <p className="mt-4 max-w-[52ch] text-bone-dim">
               {w.lede}
             </p>
           </div>
-          <div data-whisper-fade className="flex flex-col items-end gap-2 font-mono text-fine text-bone-dim">
+          <div className="flex flex-col items-end gap-2 font-mono text-fine text-bone-dim">
             <span>
               {status === 'ready' ? w.count(list.length) : status === 'loading' ? w.loading : w.offline}
             </span>
@@ -154,7 +132,6 @@ const Whispers = () => {
         <div
           ref={sky}
           data-sky
-          data-cursor={status === 'ready' && !hovered ? 'light' : undefined}
           onPointerMove={onMove}
           onPointerLeave={() => setHovered(null)}
           onClick={onClick}
@@ -234,8 +211,7 @@ const Whispers = () => {
           ))}
         </ul>
         <p className="mt-4 font-mono text-[0.7rem] text-bone-faint">{w.note}</p>
-      </div>
-    </section>
+    </div>
   );
 };
 

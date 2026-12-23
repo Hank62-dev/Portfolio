@@ -1,7 +1,10 @@
 // Interface copy, per language. Project and profile content lives next to its data.
 
+import { story } from './story';
+
 export const copy = {
   en: {
+    story: story.en,
     nav: {
       work: 'Work',
       stack: 'Stack',
@@ -387,6 +390,7 @@ export const copy = {
   },
 
   vi: {
+    story: story.vi,
     nav: {
       work: 'Dự án',
       stack: 'Công nghệ',

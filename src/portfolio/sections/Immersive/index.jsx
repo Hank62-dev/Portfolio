@@ -5,7 +5,6 @@ import { projectHref, projects as allProjects } from '../../data/projects';
 import { qualityTier, readEnvironment } from '../../lib/capabilities';
 import { clsx } from '../../../shared/lib/format';
 import { useLang } from '../../i18n';
-import SectionTitle from '../../components/SectionTitle';
 import { clampRail, nearest } from '../../scene/exhibit/layout';
 
 const VrGallery = lazy(() => import('./VrGallery'));
@@ -173,9 +172,8 @@ export default function Immersive() {
   const shownIndex = focus >= 0 ? focus : near;
 
   return (
-    <section id="immersive" className="relative py-section" aria-labelledby="immersive-title">
-      <div className="wrap">
-        <SectionTitle id="immersive-title" index="04" label={text.label} title={text.exhibit.title} lede={text.exhibit.lede} />
+    <div id="immersive">
+      <p className="mb-5 max-w-[60ch] text-bone-dim">{text.exhibit.lede}</p>
 
         {vrOpen ? (
           <Suspense fallback={<p className="font-mono text-fine text-bone-dim">{text.loading}</p>}>
@@ -266,7 +264,6 @@ export default function Immersive() {
             )}
           </>
         )}
-      </div>
-    </section>
+    </div>
   );
 }

@@ -182,92 +182,22 @@
   "pages": {
     "/": {
       "parts": [
-        "archive-row",
-        "contact-fade",
-        "cover",
-        "cursor",
-        "devmode",
         "discover",
-        "dot",
-        "drawer-fade",
-        "email",
-        "email-letter",
-        "exhibit",
-        "fact",
-        "flight-frame",
-        "flood",
-        "footer-body",
-        "footer-col",
-        "footer-row",
-        "footer-rule",
-        "half",
-        "intro-name",
-        "invite-fade",
-        "lab-bar",
-        "lab-card",
-        "lab-count",
-        "lab-pin",
-        "lab-track",
-        "layer-panel",
-        "layers",
-        "letter",
-        "list",
-        "logo",
-        "next",
-        "orbit",
-        "parallax",
-        "portrait",
-        "preview",
-        "principle",
-        "reveal",
-        "row",
-        "row-fade",
-        "rule",
-        "seal",
-        "sky",
-        "social",
-        "sound-toggle",
-        "stage",
-        "text",
-        "whisper-fade",
-        "wordmark"
+        "github-status",
+        "layer"
       ],
-      "heading": "I build systems that work, scale and last."
+      "heading": "VõGiaHuy"
     },
     "/projects/smart-center": {
       "parts": [
-        "cursor",
-        "devmode",
         "discover",
-        "fold",
-        "footer-body",
-        "footer-col",
-        "footer-row",
-        "footer-rule",
-        "intro-name",
-        "invite-fade",
-        "letter",
-        "logo",
-        "sound-toggle",
-        "wordmark"
+        "fold"
       ],
       "heading": "SmartCenter"
     },
     "/no-such-page": {
       "parts": [
-        "cursor",
-        "devmode",
-        "discover",
-        "footer-body",
-        "footer-col",
-        "footer-row",
-        "footer-rule",
-        "intro-name",
-        "invite-fade",
-        "letter",
-        "logo",
-        "sound-toggle",
-        "wordmark"
+        "discover"
       ],
       "heading": "This page isn’t part of the system."
     }
