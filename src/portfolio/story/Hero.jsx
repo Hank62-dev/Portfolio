@@ -93,22 +93,22 @@ export default function Hero() {
   const { scrollYProgress } = useScroll({ target: box, offset: ['start start', 'end start'] });
 
   return (
-    <section id="top" ref={box} className="relative bg-ink-0 pt-28 pb-24 lg:min-h-[100svh]" aria-labelledby="hero-name">
+    <section id="top" ref={box} className="relative bg-ink-0 pt-24 pb-24 lg:min-h-[100svh]" aria-labelledby="hero-name">
       <div className="wrap grid items-center gap-6 lg:min-h-[calc(100svh-13rem)] lg:grid-cols-[1.15fr_1fr]">
         <div>
           <p className="text-lead text-bone-dim">{s.hello}</p>
-          <h1 id="hero-name" className="mt-2 font-display text-[clamp(4rem,1rem+11vw,10.5rem)] leading-[0.92]" aria-label={profile.name}>
+          <h1 id="hero-name" className="mt-2 font-display text-[clamp(3.6rem,min(1rem+11vw,17svh),10.5rem)] leading-[0.9]" aria-label={profile.name}>
             {profile.name.split(' ').map((part, i) => (
-              <span key={part} className="inline-block overflow-hidden pt-[0.18em] pr-[0.2em] pb-[0.04em] align-top" aria-hidden="true">
+              <span key={part} className="inline-block overflow-hidden -mt-[0.1em] pt-[0.16em] pr-[0.2em] pb-[0.02em] align-top" aria-hidden="true">
                 <motion.span className="inline-block" variants={word} custom={i} initial={still ? false : 'hidden'} animate="shown">
                   {part}
                 </motion.span>
               </span>
             ))}
           </h1>
-          <p className="mt-7 max-w-[46ch] text-lead leading-[1.6]">{s.lede}</p>
+          <p className="mt-5 max-w-[46ch] text-lead leading-[1.6]">{s.lede}</p>
           <p className="mt-3 text-bone-faint">{s.where}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             <a href="/#work" onClick={jumpTo('work')} className="pf-btn is-solid">
               {s.ctaWork}
               <ArrowDown size={17} aria-hidden="true" />

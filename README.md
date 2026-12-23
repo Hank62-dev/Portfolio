@@ -70,14 +70,15 @@ One repository, several programs that share one design system and one build:
 
 ### Portfolio (`/`)
 
-- **Bilingual** English / Vietnamese, switchable from the navbar; every string lives in one data file.
-- **Hero** drawn as an architect's exploded axonometric of the system, with hairlines that draw themselves in and plates that follow the pointer.
-- **Work and Lab**: featured case studies with their own pages, lab experiments and an archive table, all generated from `projects.js`.
-- **Stack, by evidence**: a periodic table of every tool actually used, where each element's number is how many projects used it. Nothing is hand-listed.
-- **Activity**: live GitHub data (repositories, contributions), validated and cached, never padded with made-up numbers.
-- **Store**: products, booking a call, memberships and a media kit, with payments confirmed by webhook.
-- **Immersive** three.js scenes, GSAP and Lenis motion, all respecting `prefers-reduced-motion`.
-- A **guestbook** ("Whispers") and an SEO setup: Open Graph image, canonical URL and sitemap.
+The home page is one request going down the system, chapter by chapter (see [`PORTFOLIO_REDESIGN.md`](PORTFOLIO_REDESIGN.md)).
+
+- **Bilingual** English / Vietnamese; its own colours and self-hosted fonts, light and dark.
+- **Hero**: four layers (interface, service, data, delivery) that pull apart as you scroll, each a door to its chapter.
+- **Work**: stacked project cards; turn one over to see what runs underneath it. Case pages open with a view transition.
+- **Trace bar** showing where you are, and a **Ctrl K / ⌘K** palette that jumps anywhere.
+- **Stack, by evidence**: every tool with the number of projects that use it, generated from `projects.js`.
+- **Activity**: live GitHub data, validated and cached, never padded with made-up numbers.
+- **3D gallery** (loaded only when asked), a **guestbook** and the **storefront**.
 
 ### SpaceHank workspace (`/spacehank`)
 

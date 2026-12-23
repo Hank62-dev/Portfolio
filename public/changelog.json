@@ -1,5 +1,12 @@
 [
   {
+    "id": "portfolio-redesign",
+    "version": "1.59.0",
+    "date": "2026-12-23",
+    "vi": "Trang portfolio được xây lại: một câu chuyện bảy chương đi từ giao diện xuống tới triển khai, thẻ dự án lật được để xem bên dưới chạy bằng gì, thanh trace cho biết bạn đang ở đâu, bảng lệnh Ctrl K, phông và màu mới. Bỏ các hiệu ứng chồng chéo. SpaceHank không đổi.",
+    "en": "The portfolio is rebuilt: a seven-chapter story from interface to delivery, project cards that turn over to show what runs underneath, a trace bar showing where you are, a Ctrl K palette, new fonts and colours. The overlapping effects are gone. SpaceHank is unchanged."
+  },
+  {
     "id": "lyrics-search",
     "version": "1.58.0",
     "date": "2026-12-21",
