@@ -98,10 +98,17 @@ export default function Credits() {
         ))}
       </div>
       <p className="pf-fin">{s.fin}</p>
-      {open && (
+      {open === 'guestbook' && (
         <div className="mt-10 text-left">
-          <Suspense fallback={<p role="status">…</p>}>{open === 'gallery' ? <Gallery /> : <Guestbook />}</Suspense>
+          <Suspense fallback={<p role="status">…</p>}>
+            <Guestbook />
+          </Suspense>
         </div>
+      )}
+      {open === 'gallery' && (
+        <Suspense fallback={null}>
+          <Gallery onClose={() => setOpen(null)} />
+        </Suspense>
       )}
     </section>
   );

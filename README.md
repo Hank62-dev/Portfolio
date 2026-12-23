@@ -76,7 +76,7 @@ The home page is a film in black and white: three acts and the end credits (see 
 - **Act I, the person**: the portrait under an opening title card.
 - **Act II, what got built**: one project per full screen; its colour comes up as it takes the frame. Case pages open with a view transition.
 - **Act III, night shift**: principles, tools by number of projects, experiments, and the year of commits as lit windows (live GitHub data).
-- **End credits** with contact, the guestbook, the storefront and a 3D gallery behind the scenes.
+- **End credits** with contact, the guestbook, the storefront and a full-screen 3D screening room behind the scenes.
 - A **timecode** showing where you are, and a **Ctrl K / ⌘K** list of scenes.
 
 ### SpaceHank workspace (`/spacehank`)

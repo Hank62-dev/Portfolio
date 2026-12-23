@@ -3,8 +3,8 @@
     "id": "portfolio-redesign",
     "version": "1.59.0",
     "date": "2026-12-23",
-    "vi": "Trang portfolio được xây lại theo kiểu điện ảnh: đen trắng, ba hồi và phần credits cuối phim. Mỗi dự án là một cảnh toàn màn hình, màu hiện lên khi cảnh tới. Có mã thời gian cho biết bạn đang ở đâu và danh sách phân cảnh bằng Ctrl K. SpaceHank không đổi.",
-    "en": "The portfolio is rebuilt as a film: black and white, three acts and end credits. Each project is a full-screen scene whose colour comes up as it arrives. A timecode shows where you are and Ctrl K lists the scenes. SpaceHank is unchanged."
+    "vi": "Trang portfolio được xây lại theo kiểu điện ảnh: đen trắng, ba hồi và phần credits cuối phim. Mỗi dự án là một cảnh toàn màn hình, màu hiện lên khi cảnh tới. Có mã thời gian cho biết bạn đang ở đâu và danh sách phân cảnh bằng Ctrl K. Phòng trưng bày 3D thành phòng chiếu toàn màn hình, và mọi dự án đã có ảnh. SpaceHank không đổi.",
+    "en": "The portfolio is rebuilt as a film: black and white, three acts and end credits. Each project is a full-screen scene whose colour comes up as it arrives. A timecode shows where you are and Ctrl K lists the scenes. The 3D gallery is now a full-screen screening room, and every project has a picture. SpaceHank is unchanged."
   },
   {
     "id": "lyrics-search",

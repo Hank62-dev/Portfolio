@@ -546,6 +546,64 @@
     color: var(--color-bone-faint);
   }
 
+  /* ── the screening room ── */
+  .pf-room {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    overflow: hidden;
+    background: #000;
+    color: var(--color-bone);
+    touch-action: none;
+    cursor: grab;
+    outline: none;
+    user-select: none;
+  }
+  .pf-room:active {
+    cursor: grabbing;
+  }
+  .pf-room-top,
+  .pf-room-bar {
+    position: absolute;
+    inset-inline: clamp(14px, 4vw, 48px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .pf-room-top {
+    top: 18px;
+    justify-content: space-between;
+  }
+  .pf-room-bar {
+    bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .pf-room button {
+    pointer-events: auto;
+  }
+  .pf-room-bar .pf-btn,
+  .pf-room-top .pf-btn {
+    min-height: 42px;
+    padding-inline: 14px;
+  }
+  .pf-room-count {
+    margin-inline: 8px;
+    font-family: var(--font-display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .pf-room-count em {
+    margin-left: 14px;
+    font-style: normal;
+    color: var(--color-bone-faint);
+  }
+  @media (max-width: 640px) {
+    .pf-room-hint {
+      display: none;
+    }
+  }
+
   /* ── lists ── */
   .pf-row {
     display: grid;

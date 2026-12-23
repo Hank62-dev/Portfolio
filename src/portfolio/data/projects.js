@@ -328,7 +328,7 @@ export const projects = [
       { label: 'Client', url: gh('RitualCatalog') },
       { label: 'Server', url: gh('Ritual-Server') },
     ],
-    cover: null,
+    cover: '/images/ritual-catalog.jpg',
   },
   {
     id: 3,
@@ -430,7 +430,7 @@ export const projects = [
       delivery: [],
     },
     links: [{ label: 'Source', url: gh('ShoppingCart') }],
-    cover: null,
+    cover: '/images/shopping-cart-api.jpg',
   },
   {
     id: 9,
@@ -455,7 +455,7 @@ export const projects = [
       delivery: [],
     },
     links: [{ label: 'Source', url: gh('TetPee') }],
-    cover: null,
+    cover: '/images/tetpee.jpg',
   },
   {
     id: 10,
@@ -483,7 +483,7 @@ export const projects = [
       { label: 'Live', url: 'https://hertzapp.vercel.app/' },
       { label: 'Source', url: gh('HertzApp') },
     ],
-    cover: null,
+    cover: '/images/hertz-app.jpg',
   },
   {
     id: 11,
@@ -517,7 +517,7 @@ export const projects = [
       delivery: [],
     },
     links: [{ label: 'Source', url: gh('Authenticate-with-Google') }],
-    cover: null,
+    cover: '/images/authenticate-with-google.jpg',
   },
   {
     id: 19,
@@ -555,7 +555,7 @@ export const projects = [
       delivery: ['Docker'],
     },
     links: [{ label: 'Source', url: 'https://github.com/HKBDU/Optical-Character-Recognition-Testing' }],
-    cover: null,
+    cover: '/images/pegaxus-ocr.jpg',
   },
 
   /* ───────────────────────── Archive ───────────────────────── */
@@ -577,7 +577,7 @@ export const projects = [
       { label: 'Live', url: 'https://weather-app-ver01.vercel.app/' },
       { label: 'Source', url: gh('WeatherApp') },
     ],
-    cover: null,
+    cover: '/images/weather-app.jpg',
   },
   {
     id: 12,
@@ -597,7 +597,7 @@ export const projects = [
       { label: 'Live', url: 'https://cine-moon-web.vercel.app/' },
       { label: 'Source', url: gh('CineMoonWeb') },
     ],
-    cover: null,
+    cover: '/images/cinemoon.jpg',
   },
   {
     id: 13,
@@ -611,7 +611,7 @@ export const projects = [
     decisions: [],
     layers: { interface: [], service: ['Java'], data: [], delivery: [] },
     links: [{ label: 'Source', url: gh('E-commerce-Product-Catalog-Filter') }],
-    cover: null,
+    cover: '/images/product-catalog-filter.jpg',
   },
   {
     id: 14,
@@ -625,7 +625,7 @@ export const projects = [
     decisions: [],
     layers: { interface: [], service: ['C'], data: [], delivery: [] },
     links: [{ label: 'Source', url: gh('management__restaurant_system') }],
-    cover: null,
+    cover: '/images/restaurant-management.jpg',
   },
   {
     id: 15,
@@ -642,7 +642,7 @@ export const projects = [
       { label: 'Live', url: 'https://rock-paper-scissors-game-five-gray.vercel.app' },
       { label: 'Source', url: gh('rockPaperScissorsGame') },
     ],
-    cover: null,
+    cover: '/images/rock-paper-scissors.jpg',
   },
 ];
 

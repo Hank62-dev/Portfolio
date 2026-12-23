@@ -13,7 +13,7 @@ Bản đầu (bốn màu, khối xếp tầng, nút tròn) bị bỏ vì trông 
 | Hồi I · Người đứng sau | `top` | tên trên ảnh chân dung, rồi vài dòng về người đó |
 | Hồi II · Những thứ đã dựng | `work` | mỗi dự án một cảnh toàn màn hình; dự án nhỏ là "cảnh đã cắt" |
 | Hồi III · Ca đêm | `night` | nguyên tắc, đồ nghề, thử nghiệm, một năm commit như những ô cửa sáng đèn |
-| Credits | `contact` | bảng tên cuối phim, email, sổ lưu bút, cửa hàng, hậu trường 3D |
+| Credits | `contact` | bảng tên cuối phim, email, sổ lưu bút, cửa hàng, hậu trường 3D (phòng chiếu toàn màn hình) |
 
 ## Quy tắc thiết kế
 

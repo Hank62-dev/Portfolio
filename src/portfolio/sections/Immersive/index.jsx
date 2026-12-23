@@ -1,9 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, Minimize2, X } from 'lucide-react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { projectHref, projects as allProjects } from '../../data/projects';
 import { qualityTier, readEnvironment } from '../../lib/capabilities';
-import { clsx } from '../../../shared/lib/format';
 import { useLang } from '../../i18n';
 import { clampRail, nearest } from '../../scene/exhibit/layout';
 
@@ -15,26 +15,24 @@ const topTech = (p) => [...p.layers.interface, ...p.layers.service, ...p.layers.
 const pad = (n) => String(n).padStart(2, '0');
 
 /**
- * The exhibition: a white gallery that curves away, every project hung on its wall as a framed work with a label. The camera
- * drifts along the first works until the visitor steps in; then the wheel, a drag or the arrow keys walk the curve, and choosing a
- * work brings the camera square in front of it and its wall text, which leads on to the case study. Three.js loads only when the section nears the screen. A
- * headset can still walk the older gallery in VR.
+ * The screening room, over the whole window: a black hall that curves away, every project playing on its own screen. The
+ * camera drifts until the visitor takes over; then the wheel, a drag or the arrow keys walk the curve, and choosing a screen
+ * brings the camera square in front of it and its words, which lead on to the case study. Three.js loads only once the room is
+ * opened. A headset can still walk the older gallery in VR.
  */
-export default function Immersive() {
+export default function Immersive({ onClose }) {
   const { c, t } = useLang();
   const navigate = useNavigate();
   const text = c.immersive;
   const box = useRef(null);
   const rail = useRef({ t: 0 });
   const drag = useRef(null);
-  const [env, setEnv] = useState(null);
-  const [visible, setVisible] = useState(false);
-  const [mod, setMod] = useState(null);
+  const [env] = useState(readEnvironment);
+  const [Scene, setScene] = useState(null);
   const [ready, setReady] = useState(false);
-  const [inside, setInside] = useState(false);
+  const [touched, setTouched] = useState(false);
   const [focus, setFocus] = useState(-1);
   const [near, setNear] = useState(0);
-  const [fullscreen, setFullscreen] = useState(false);
   const [vr, setVr] = useState(false);
   const [vrOpen, setVrOpen] = useState(false);
 
@@ -45,100 +43,57 @@ export default function Immersive() {
   const labels = useMemo(() => ({ no: text.exhibit.no, open: text.open }), [text]);
 
   useEffect(() => {
-    setEnv(readEnvironment());
     navigator.xr?.isSessionSupported?.('immersive-vr').then((ok) => setVr(Boolean(ok))).catch(() => {});
   }, []);
 
   useEffect(() => {
-    const el = box.current;
-    if (!el || !('IntersectionObserver' in window)) return undefined;
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '300px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const canDraw = Boolean(env?.webgl);
-  const quiet = Boolean(env && (env.reducedMotion || env.saveData));
-  const shouldLoad = canDraw && (inside || (visible && !quiet));
-
-  useEffect(() => {
-    if (!shouldLoad || mod) return undefined;
+    if (!env.webgl) return undefined;
     let live = true;
-    import('../../scene/exhibit/ExhibitScene').then((loaded) => live && setMod(loaded));
+    import('../../scene/exhibit/ExhibitScene').then((loaded) => live && setScene(() => loaded.default));
     return () => {
       live = false;
     };
-  }, [shouldLoad, mod]);
-
-  useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === box.current);
-    document.addEventListener('fullscreenchange', onChange);
-    return () => document.removeEventListener('fullscreenchange', onChange);
-  }, []);
+  }, [env]);
 
   // walking the curve: the rail moves, and the work nearest to it is the one the bar names
   const move = useCallback(
     (delta) => {
+      setTouched(true);
+      setFocus(-1);
       rail.current.t = clampRail(rail.current.t + delta, count);
       setNear(nearest(rail.current.t, count));
     },
     [count]
   );
-  const goTo = useCallback(
+  const pick = useCallback(
     (i) => {
       const index = (i + count) % count;
+      setTouched(true);
       rail.current.t = index;
       setNear(index);
       setFocus(index);
     },
     [count]
   );
-
-  const enter = () => {
-    rail.current.t = Math.round(rail.current.shown ?? 0);
-    setNear(nearest(rail.current.t, count));
-    setInside(true);
-    box.current?.focus({ preventScroll: true });
+  const open = (i) => {
+    onClose();
+    navigate(projectHref(source[i]));
   };
-  const leave = useCallback(() => {
-    setFocus(-1);
-    setInside(false);
-    if (document.fullscreenElement) document.exitFullscreen?.();
-  }, []);
+  const shown = focus >= 0 ? focus : near;
 
-  // the wheel walks the gallery only once the visitor has stepped in (the page scrolls as usual before that)
-  useEffect(() => {
-    const el = box.current;
-    if (!el || !inside) return undefined;
-    const onWheel = (e) => {
-      e.preventDefault();
-      if (focus >= 0) setFocus(-1);
-      move((Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * 0.0024);
-    };
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, [inside, focus, move]);
-
+  const onWheel = (e) => move((Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * 0.0024);
   const onKeyDown = (e) => {
-    if (!inside) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (step) {
       e.preventDefault();
-      goTo(focus >= 0 ? focus + 1 : near + 1);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      goTo(focus >= 0 ? focus - 1 : near - 1);
-    } else if (e.key === 'Enter') {
-      if (focus < 0) setFocus(near);
+      pick(shown + step);
+    } else if (e.key === 'Enter' && e.target === box.current) {
+      if (focus < 0) pick(near);
       else open(focus);
     }
-    else if (e.key === 'Escape') {
-      if (focus >= 0) setFocus(-1);
-      else if (!document.fullscreenElement) leave();
-    }
   };
-
   const onPointerDown = (e) => {
-    if (!inside || e.button > 0) return;
+    if (e.button > 0) return;
     drag.current = { x: e.clientX, moved: 0 };
   };
   const onPointerMove = (e) => {
@@ -147,123 +102,101 @@ export default function Immersive() {
     const dx = e.clientX - d.x;
     d.x = e.clientX;
     d.moved += Math.abs(dx);
-    if (d.moved > 6) {
-      if (focus >= 0) setFocus(-1);
-      move(-dx * 0.0065);
-    }
+    if (d.moved > 6) move(-dx * 0.0065);
   };
   const onPointerUp = () => {
     drag.current = null;
   };
 
-  const pick = (i) => {
-    if (!inside) enter();
-    rail.current.t = i;
-    setNear(i);
-    setFocus(i);
-  };
-
-  const open = (i) => {
-    if (document.fullscreenElement) document.exitFullscreen?.();
-    navigate(projectHref(source[i]));
-  };
-
-  const toggleFullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.());
-  const shownIndex = focus >= 0 ? focus : near;
-
   return (
-    <div id="immersive">
-      <p className="mb-5 max-w-[60ch] text-bone-dim">{text.exhibit.lede}</p>
-
-        {vrOpen ? (
-          <Suspense fallback={<p className="font-mono text-fine text-bone-dim">{text.loading}</p>}>
-            <VrGallery />
-            <button type="button" onClick={() => setVrOpen(false)} className="mt-3 font-mono text-fine text-bone-dim underline underline-offset-4 hover:text-bone">
-              {text.exhibit.backToHall}
-            </button>
-          </Suspense>
-        ) : (
-          <>
-            {/* The hall is always light, in either site theme: a white gallery is a place, not a page. */}
-            <div
-              ref={box}
-              tabIndex={inside ? 0 : -1}
-              onKeyDown={onKeyDown}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
-              data-lenis-prevent={inside ? '' : undefined}
-              className={clsx('exhibit relative overflow-hidden rounded-card outline-none select-none focus-visible:ring-2 focus-visible:ring-signal', fullscreen ? 'h-svh rounded-none' : 'aspect-[4/5] sm:aspect-[16/9]', inside && 'is-inside')}
-              role="group"
-              aria-label={text.hall}
-              data-exhibit
-            >
-              <img src="/images/vr-gallery.jpg" alt="" width="1440" height="810" loading="lazy" className={clsx('absolute inset-0 size-full object-cover transition-opacity duration-1000', ready ? 'opacity-0' : 'opacity-100')} />
-              {mod && (
-                <div className={clsx('absolute inset-0 transition-opacity duration-1000', ready ? 'opacity-100' : 'opacity-0')}>
-                  <mod.default works={works} rail={rail} focus={focus} onPick={pick} onOpen={open} drift={!inside && !quiet} words={words} labels={labels} quality={env ? qualityTier(env) : 'low'} active={visible && !document.hidden} onReady={() => setReady(true)} />
+    <Dialog.Root open onOpenChange={(value) => !value && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Content
+          ref={box}
+          className="pf-room"
+          aria-describedby={undefined}
+          data-lenis-prevent=""
+          data-exhibit
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            box.current?.focus();
+          }}
+          // Escape first steps back from a chosen screen, and only then leaves the room
+          onEscapeKeyDown={(e) => {
+            if (focus < 0) return;
+            e.preventDefault();
+            setFocus(-1);
+          }}
+          onWheel={onWheel}
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <Dialog.Title className="sr-only">{text.hall}</Dialog.Title>
+          {vrOpen ? (
+            <div className="absolute inset-0 overflow-y-auto p-5 pt-20">
+              <Suspense fallback={<p role="status">{text.loading}</p>}>
+                <VrGallery />
+              </Suspense>
+            </div>
+          ) : (
+            <>
+              {Scene && (
+                <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: ready ? 1 : 0 }}>
+                  <Scene works={works} rail={rail} focus={focus} onPick={pick} onOpen={open} drift={!touched && !env.reducedMotion} words={words} labels={labels} quality={qualityTier(env)} onReady={() => setReady(true)} />
                 </div>
               )}
-              {shouldLoad && !ready && (
-                <p className="absolute top-4 left-4 font-mono text-fine text-[#5b574f]" role="status">
-                  {text.loading}
+              {!ready && (
+                <p className="absolute inset-0 grid place-items-center px-8 text-center text-bone-faint" role="status">
+                  {env.webgl ? text.loading : text.noWebgl}
                 </p>
               )}
+            </>
+          )}
 
-              {!inside ? (
-                <div className="exhibit-title">
-                  <small>{text.exhibit.kicker(count)}</small>
-                  <h3>{text.exhibit.wallTitle}</h3>
-                  <button type="button" onClick={enter} disabled={!canDraw} className="exhibit-enter" data-cursor="enter">
-                    {text.exhibit.enter}
-                  </button>
-                  {!canDraw && env && <p className="mt-2 font-mono text-[0.7rem] text-[#5b574f]">{text.noWebgl}</p>}
-                </div>
-              ) : (
-                <>
-                  <p className="exhibit-hint">{text.exhibit.hint}</p>
-                  <div className="exhibit-bar">
-                    <button type="button" onClick={() => goTo(shownIndex - 1)} aria-label={text.prev} className="exhibit-round">
-                      <ArrowLeft size={16} aria-hidden="true" />
-                    </button>
-                    <span className="exhibit-count" aria-live="polite">
-                      <b>{pad(shownIndex + 1)}</b> / {pad(count)}
-                      <em>{works[shownIndex]?.name}</em>
-                    </span>
-                    <button type="button" onClick={() => goTo(shownIndex + 1)} aria-label={text.next} className="exhibit-round">
-                      <ArrowRight size={16} aria-hidden="true" />
-                    </button>
-                    <span className="flex-1" />
-                    {focus >= 0 && (
-                      <button type="button" onClick={() => open(focus)} className="exhibit-pill exhibit-open" key={focus} aria-label={text.open}>
-                        <span className="exhibit-open-label">{text.open}</span>
-                        <ArrowUpRight size={14} aria-hidden="true" />
-                      </button>
-                    )}
-                    {vr && (
-                      <button type="button" onClick={() => setVrOpen(true)} className="exhibit-pill">
-                        {text.enterVr}
-                      </button>
-                    )}
-                    <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? text.exitFullscreen : text.fullscreen} className="exhibit-round">
-                      {fullscreen ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
-                    </button>
-                    <button type="button" onClick={leave} aria-label={text.exit} className="exhibit-round">
-                      <X size={15} aria-hidden="true" />
-                    </button>
-                  </div>
-                </>
-              )}
-
-            </div>
-            {vr && !inside && (
-              <button type="button" onClick={() => setVrOpen(true)} className="mt-4 font-mono text-fine text-bone-dim underline underline-offset-4 hover:text-bone">
-                {text.exhibit.vrOffer}
+          <div className="pf-room-top">
+            <p className="pf-room-hint pf-kicker">{vrOpen ? '' : text.exhibit.hint}</p>
+            <Dialog.Close asChild>
+              <button type="button" className="pf-btn ml-auto" aria-label={text.exit}>
+                <X size={16} aria-hidden="true" />
               </button>
+            </Dialog.Close>
+          </div>
+
+          <div className="pf-room-bar">
+            {vrOpen ? (
+              <button type="button" onClick={() => setVrOpen(false)} className="pf-btn">
+                {text.exhibit.backToHall}
+              </button>
+            ) : (
+              <>
+                <button type="button" onClick={() => pick(shown - 1)} aria-label={text.prev} className="pf-btn">
+                  <ArrowLeft size={16} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => pick(shown + 1)} aria-label={text.next} className="pf-btn">
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+                <p className="pf-room-count" aria-live="polite">
+                  {pad(shown + 1)} / {pad(count)}
+                  <em>{works[shown]?.name}</em>
+                </p>
+                <span className="flex-1" />
+                {vr && (
+                  <button type="button" onClick={() => setVrOpen(true)} className="pf-btn">
+                    {text.enterVr}
+                  </button>
+                )}
+                <button type="button" onClick={() => open(shown)} className="pf-btn is-solid">
+                  {text.open}
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              </>
             )}
-          </>
-        )}
-    </div>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

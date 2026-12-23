@@ -1,17 +1,14 @@
 import * as THREE from 'three';
-import { paletteOf } from './layout';
 
-// What hangs on the walls, drawn on canvases: a print for every work that has no picture of its own (an abstract composition
-// in its own colours, with its name set like an exhibition poster), the small label beside each frame, and the title painted
-// on the wall at the entrance.
+// What is drawn on canvases for the screening room: a title card for every work that has no picture of its own, the words
+// beside each screen, and the room's title painted at the entrance.
 
-const SERIF = (size, style = '') => `${style} 400 ${size}px "Newsreader", "Times New Roman", serif`;
-const MONO = (size) => `500 ${size}px "Geist Mono", ui-monospace, Menlo, monospace`;
-const SANS = (size, weight = 400) => `${weight} ${size}px "Geist", system-ui, sans-serif`;
+const DISPLAY = (size, weight = 500) => `${weight} ${size}px "Oswald Variable", "Oswald", "Arial Narrow", sans-serif`;
+const BODY = (size, weight = 300) => `${weight} ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
 
-/** Loads the faces the canvases use, so the words are not drawn in a fallback. */
+/** Loads the faces the canvases use, Vietnamese letters included, so the words are not drawn in a fallback. */
 export const loadPrintFonts = () =>
-  Promise.all([SERIF(64), SERIF(64, 'italic'), MONO(24), SANS(28), SANS(28, 600)].map((f) => document.fonts?.load(f))).catch(() => undefined);
+  Promise.all([DISPLAY(64), BODY(32), BODY(32, 400)].map((f) => document.fonts?.load(f, 'Chạm Ý phòng chiếu Aa'))).catch(() => undefined);
 
 const canvasOf = (w, h) => {
   const canvas = document.createElement('canvas');
@@ -25,12 +22,6 @@ const toTexture = (canvas) => {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
-};
-
-const hashOf = (text) => {
-  let h = 7;
-  for (const ch of String(text)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
-  return h;
 };
 
 /** Lines of `text` no wider than `width` in the context's current font. */
@@ -48,161 +39,85 @@ const lines = (ctx, text, width) => {
   return out;
 };
 
-// Four compositions, chosen per work: a sun over a band, rings, a field of dots round a figure, and the stack's rhombi.
-const COMPOSITIONS = [
-  (ctx, p, W, H) => {
-    ctx.fillStyle = p.main;
-    ctx.beginPath();
-    ctx.arc(W * 0.62, H * 0.34, W * 0.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.save();
-    ctx.translate(W / 2, H * 0.5);
-    ctx.rotate(-0.42);
-    ctx.fillStyle = p.accent;
-    ctx.fillRect(-W, -H * 0.05, W * 2, H * 0.1);
-    ctx.restore();
-  },
-  (ctx, p, W, H) => {
-    for (let i = 7; i >= 1; i -= 1) {
-      ctx.fillStyle = i % 2 ? p.main : p.ground;
-      ctx.beginPath();
-      ctx.arc(W * 0.5, H * 0.62, i * W * 0.075, Math.PI, 0);
-      ctx.fill();
-    }
-    ctx.fillStyle = p.accent;
-    ctx.beginPath();
-    ctx.arc(W * 0.28, H * 0.22, W * 0.07, 0, Math.PI * 2);
-    ctx.fill();
-  },
-  (ctx, p, W, H) => {
-    ctx.fillStyle = p.accent;
-    for (let y = 0; y < 14; y += 1) for (let x = 0; x < 10; x += 1) {
-      ctx.globalAlpha = 0.25 + ((x * 7 + y * 3) % 5) / 8;
-      ctx.beginPath();
-      ctx.arc(W * 0.1 + x * W * 0.09, H * 0.08 + y * H * 0.05, W * 0.012, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = p.main;
-    ctx.beginPath();
-    ctx.moveTo(W * 0.5, H * 0.12);
-    ctx.lineTo(W * 0.85, H * 0.68);
-    ctx.lineTo(W * 0.15, H * 0.68);
-    ctx.closePath();
-    ctx.fill();
-  },
-  (ctx, p, W, H) => {
-    for (let i = 0; i < 4; i += 1) {
-      const cy = H * 0.2 + i * H * 0.13;
-      ctx.fillStyle = i === 1 ? p.accent : p.main;
-      ctx.globalAlpha = i === 1 ? 1 : 0.85 - i * 0.12;
-      ctx.beginPath();
-      ctx.moveTo(W * 0.5, cy - H * 0.07);
-      ctx.lineTo(W * 0.86, cy);
-      ctx.lineTo(W * 0.5, cy + H * 0.07);
-      ctx.lineTo(W * 0.14, cy);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  },
-];
+const spaced = (ctx, value) => {
+  ctx.letterSpacing = value; // ignored where a browser has no canvas letter spacing
+};
 
-/** A print for a work with no picture: its composition, its number, its name and what it is, like a gallery poster (3:4). */
-export const makePrint = ({ slug, name, year, kind }, number) => {
-  const W = 900;
-  const H = 1200;
+/** A title card for a work with no picture: a double hairline frame round its name (16:10, like the screens). */
+export const makePrint = ({ name, year, kind }, number) => {
+  const W = 1280;
+  const H = 800;
   const [canvas, ctx] = canvasOf(W, H);
-  const p = paletteOf(slug);
-  ctx.fillStyle = p.ground;
+  ctx.fillStyle = '#141414';
   ctx.fillRect(0, 0, W, H);
-  COMPOSITIONS[hashOf(slug) % COMPOSITIONS.length](ctx, p, W, H);
-  // paper grain
-  for (let i = 0; i < 2600; i += 1) {
-    ctx.fillStyle = `rgba(${i % 2 ? '255,255,255' : '0,0,0'},0.05)`;
-    ctx.fillRect((i * 9301 + 49297) % W, (i * 4721 + 1931) % H, 2, 2);
-  }
-  ctx.fillStyle = p.ink;
-  ctx.font = MONO(26);
-  ctx.fillText(`No. ${String(number).padStart(2, '0')}`, 64, 92);
-  ctx.textAlign = 'right';
-  ctx.fillText(String(year), W - 64, 92);
-  ctx.textAlign = 'left';
-  ctx.font = SERIF(name.length > 14 ? 96 : 124);
-  const title = lines(ctx, name, W - 128).slice(0, 2);
-  title.forEach((line, i) => ctx.fillText(line, 60, H - 150 - (title.length - 1 - i) * 112));
-  ctx.font = MONO(24);
-  ctx.fillText(String(kind).toUpperCase().slice(0, 44), 64, H - 72);
+  ctx.strokeStyle = '#8d8a83';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(48, 48, W - 96, H - 96);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(66, 66, W - 132, H - 132);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f2efe8';
+  ctx.font = DISPLAY(150);
+  const title = lines(ctx, name.toUpperCase(), W - 220).slice(0, 2);
+  title.forEach((line, i) => ctx.fillText(line, W / 2, H / 2 + 46 - (title.length - 1) * 88 + i * 176));
+  ctx.fillStyle = '#a19d95';
+  ctx.font = BODY(34);
+  spaced(ctx, '8px');
+  ctx.fillText(`${String(number).padStart(2, '0')}  ·  ${year}`, W / 2, 150);
+  ctx.fillText(String(kind).toUpperCase().slice(0, 40), W / 2, H - 126);
   return toTexture(canvas);
 };
 
-/**
- * The wall text beside a frame, printed straight onto the wall as in a museum: the number and year, the name in italic, what it
- * is, a rule, the line about it, what it was made with, and an invitation to the case study (transparent, 1000 × 1400).
- */
+/** The words beside a screen: number and year, the name, what it is, a line about it, what it was made with and the way in. */
 export const makeWallText = ({ name, kind, year, tagline, tech = [] }, number, total, { no = 'No.', open = 'Open the case study' } = {}) => {
   const W = 1000;
   const H = 1400;
   const X = 20;
   const [canvas, ctx] = canvasOf(W, H);
-  ctx.clearRect(0, 0, W, H);
-  let y = 70;
-  ctx.fillStyle = '#a8834c';
-  ctx.font = MONO(34);
-  ctx.fillText(`${no} ${String(number).padStart(2, '0')} / ${String(total).padStart(2, '0')}  —  ${year}`.toUpperCase(), X, y);
-  y += 130;
-  ctx.fillStyle = '#161514';
-  ctx.font = SERIF(name.length > 18 ? 92 : 112, 'italic');
-  for (const line of lines(ctx, name, W - X * 2).slice(0, 2)) {
-    ctx.fillText(line, X, y);
-    y += 112;
-  }
-  ctx.fillStyle = '#6b665d';
-  ctx.font = SANS(42);
-  for (const line of lines(ctx, String(kind), W - X * 2).slice(0, 2)) {
-    ctx.fillText(line, X, y - 20);
-    y += 54;
-  }
-  y += 20;
-  ctx.fillStyle = '#1a1a1a';
-  ctx.fillRect(X, y, 120, 3);
-  y += 90;
-  ctx.font = SERIF(56);
-  ctx.fillStyle = '#25231f';
-  const said = lines(ctx, String(tagline ?? ''), W - X * 2);
-  said.slice(0, 6).forEach((line, i) => ctx.fillText(i === 5 && said.length > 6 ? `${line} …` : line, X, y + i * 74));
-  y += Math.min(said.length, 6) * 74 + 40;
-  if (tech.length) {
-    ctx.font = MONO(33);
-    ctx.fillStyle = '#5b574f';
-    for (const line of lines(ctx, tech.join('  ·  '), W - X * 2).slice(0, 2)) {
-      ctx.fillText(line, X, y);
-      y += 50;
-    }
-  }
-  // the way on to the case study, at the foot of the text
-  ctx.font = MONO(34);
-  ctx.fillStyle = '#161514';
-  const label = `${open}  →`;
-  const at = Math.min(y + 70, H - 60);
+  let y = 90;
+  const write = (text, font, color, step, max) => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    const all = lines(ctx, String(text), W - X * 2);
+    all.slice(0, max).forEach((line, i) => {
+      ctx.fillText(i === max - 1 && all.length > max ? `${line} …` : line, X, y);
+      y += step;
+    });
+  };
+  spaced(ctx, '8px');
+  write(`${no} ${String(number).padStart(2, '0')} / ${String(total).padStart(2, '0')}  ·  ${year}`.toUpperCase(), BODY(34), '#8d8a83', 150, 1);
+  spaced(ctx, '0px');
+  write(name.toUpperCase(), DISPLAY(name.length > 14 ? 112 : 140), '#f5f2eb', 150, 2);
+  y -= 70;
+  write(kind, BODY(40), '#a19d95', 56, 2);
+  y += 70;
+  write(tagline ?? '', BODY(52), '#dedad2', 76, 5);
+  y += 40;
+  if (tech.length) write(tech.join('  ·  '), BODY(34), '#8d8a83', 52, 2);
+  ctx.font = DISPLAY(46);
+  ctx.fillStyle = '#f5f2eb';
+  spaced(ctx, '6px');
+  const label = open.toUpperCase();
+  const at = Math.min(y + 90, H - 60);
   ctx.fillText(label, X, at);
-  ctx.fillRect(X, at + 20, ctx.measureText(label).width, 3);
+  ctx.fillRect(X, at + 24, ctx.measureText(label).width, 3);
   return toTexture(canvas);
 };
 
-/** The words painted on the wall at the entrance: a kicker, the title in large serif, a line under it. */
+/** The words painted on the wall at the entrance. */
 export const makeWallTitle = ({ kicker, title, line }) => {
   const W = 2400;
   const H = 900;
   const [canvas, ctx] = canvasOf(W, H);
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#1a1a1a';
-  ctx.font = MONO(44);
-  ctx.fillText(kicker.toUpperCase().split('').join(' '), 40, 120);
-  ctx.font = SERIF(300);
-  ctx.fillText(title, 24, 450);
-  ctx.font = SERIF(300, 'italic');
-  ctx.fillStyle = '#b08d57';
-  ctx.fillText(line, 24, 760);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#a19d95';
+  ctx.font = BODY(58);
+  spaced(ctx, '18px');
+  ctx.fillText(kicker.toUpperCase(), W / 2, 170);
+  ctx.fillText(line, W / 2, 780);
+  spaced(ctx, '0px');
+  ctx.fillStyle = '#f5f2eb';
+  ctx.font = DISPLAY(360, 600);
+  ctx.fillText(title.toUpperCase(), W / 2, 580, W - 80);
   return toTexture(canvas);
 };

@@ -24,8 +24,8 @@ const EXPECTED = {
   trKeys: 3367,
   trEn: '217ace76773d4c7f',
   trVi: 'f944d618c77996ef',
-  copyEn: 'd4b9486decf9447e',
-  copyVi: 'ddc1139c05e87eab',
+  copyEn: '35b87f1ebae3935e',
+  copyVi: '4fcb41073a71ad19',
   ragEn: 'f16801d9891a1899',
   ragVi: '65bca26aa76f8a4f',
 };
