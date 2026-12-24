@@ -121,3 +121,22 @@ export const makeWallTitle = ({ kicker, title, line }) => {
   ctx.fillText(title.toUpperCase(), W / 2, 580, W - 80);
   return toTexture(canvas);
 };
+
+/** The sign over the first screen of a room: its name between two rules, and how many works hang in it. */
+export const makeSign = (title, count) => {
+  const W = 1280;
+  const H = 240;
+  const [canvas, ctx] = canvasOf(W, H);
+  ctx.strokeStyle = '#ffd98a';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, W - 16, H - 16);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = DISPLAY(104, 600);
+  ctx.fillText(title.toUpperCase(), W / 2, 132, W - 80);
+  ctx.fillStyle = '#c9b27f';
+  ctx.font = BODY(40);
+  spaced(ctx, '10px');
+  ctx.fillText(String(count), W / 2, 200);
+  return toTexture(canvas);
+};

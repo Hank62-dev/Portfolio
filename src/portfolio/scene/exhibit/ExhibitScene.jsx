@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { MeshReflectorMaterial, Sparkles, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { INNER_RADIUS, START, STEP, TEXT_GAP, TEXT_SIZE, VIEW_ASIDE, HANG_HEIGHT, WALL_HEIGHT, WALL_RADIUS, alongWall, arcOf, distanceFor, focusView, hang, onCircle, railView } from './layout';
-import { loadPrintFonts, makePrint, makeWallText, makeWallTitle } from './prints';
+import { loadPrintFonts, makePrint, makeSign, makeWallText, makeWallTitle } from './prints';
 
 const BLACK = '#030303';
 const SCREEN = 1.92; // the width of a screen; its height follows the picture
@@ -86,17 +86,20 @@ function Hall({ count, reflect }) {
 }
 
 /** The picture on a screen: black and white and dim until it is being watched, then up into colour. */
-function Screen({ map, size, lit }) {
-  const tone = useRef({ value: 0 });
+function Screen({ map, size, lit, dim, picked }) {
+  const tone = useRef({ value: lit() ? 1 : 0 });
+  const shade = useRef({ value: 1 });
   const grade = useCallback((shader) => {
     shader.uniforms.uTone = tone.current;
-    shader.fragmentShader = `uniform float uTone;\n${shader.fragmentShader.replace(
+    shader.uniforms.uShade = shade.current;
+    shader.fragmentShader = `uniform float uTone;\nuniform float uShade;\n${shader.fragmentShader.replace(
       '#include <map_fragment>',
-      '#include <map_fragment>\nfloat grey = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\ndiffuseColor.rgb = mix(vec3(grey * 0.4), diffuseColor.rgb, uTone);'
+      '#include <map_fragment>\nfloat grey = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\ndiffuseColor.rgb = mix(vec3(grey * 0.4), diffuseColor.rgb, uTone) * uShade;'
     )}`;
   }, []);
   useFrame((_, dt) => {
-    tone.current.value = THREE.MathUtils.damp(tone.current.value, lit() ? 1 : 0, 3.5, dt);
+    tone.current.value = THREE.MathUtils.damp(tone.current.value, !dim && (picked || lit()) ? 1 : 0, 3.5, dt);
+    shade.current.value = THREE.MathUtils.damp(shade.current.value, dim ? 0.12 : 1, 5, dt);
   });
   return (
     <mesh position={[0, 0, 0.032]}>
@@ -107,26 +110,52 @@ function Screen({ map, size, lit }) {
 }
 
 /** A work without a picture gets a title card drawn for it. */
-function Card({ work, number, lit }) {
+function Card({ work, number, lit, dim, picked }) {
   const drawn = useMemo(() => makePrint(work, number), [work, number]);
   useEffect(() => () => drawn.dispose(), [drawn]);
-  return <Screen map={drawn} size={[SCREEN, SCREEN / 1.6]} lit={lit} />;
+  return <Screen map={drawn} size={[SCREEN, SCREEN / 1.6]} lit={lit} dim={dim} picked={picked} />;
 }
 
-function Picture({ src, lit }) {
-  const map = useTexture(src);
+/** The work's picture; while the visitor stands in front of it and it has a demo, the demo plays in its place. */
+function Picture({ src, video, playing, lit, dim, picked }) {
+  const still = useTexture(src);
+  const [moving, setMoving] = useState(null);
   useEffect(() => {
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 8;
-  }, [map]);
-  return <Screen map={map} size={[SCREEN, (SCREEN * map.image.height) / map.image.width]} lit={lit} />;
+    still.colorSpace = THREE.SRGBColorSpace;
+    still.anisotropy = 8;
+  }, [still]);
+  useEffect(() => {
+    if (!video || !playing) return undefined;
+    const el = document.createElement('video');
+    Object.assign(el, { src: video, muted: true, loop: true, playsInline: true, preload: 'auto' });
+    let texture = null;
+    const show = () => {
+      texture = new THREE.VideoTexture(el);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      setMoving(texture);
+    };
+    el.addEventListener('playing', show, { once: true });
+    el.play()?.catch(() => {});
+    return () => {
+      el.removeEventListener('playing', show);
+      el.pause();
+      el.removeAttribute('src');
+      el.load();
+      texture?.dispose();
+      setMoving(null);
+    };
+  }, [video, playing]);
+  const map = moving ?? still;
+  // a demo is 16:10 like the pictures it was recorded beside; a wider picture keeps its own shape until the demo starts
+  const ratio = moving ? 1.6 : still.image.width / still.image.height;
+  return <Screen key={map.uuid} map={map} size={[SCREEN, SCREEN / ratio]} lit={lit} dim={dim} picked={picked} />;
 }
 
 /**
  * One work on the wall: a screen under a beam from the projector, its words beside it. Pointing at it brings it forward;
  * choosing it sends the camera to stand in front of it, and once there the words lead on to the case study.
  */
-function Work({ work, index, total, focused, onPick, onOpen, beam, halo, rail, labels }) {
+function Work({ work, index, total, focused, dim, picked, onPick, onOpen, beam, halo, rail, labels }) {
   const { position, rotationY } = hang(index);
   const fw = SCREEN + 0.06;
   const [hovered, setHovered] = useState(false);
@@ -176,7 +205,7 @@ function Work({ work, index, total, focused, onPick, onOpen, beam, halo, rail, l
             onPick(index);
           }}
         >
-          <Suspense fallback={null}>{work.cover ? <Picture src={work.cover} lit={lit} /> : <Card work={work} number={index + 1} lit={lit} />}</Suspense>
+          <Suspense fallback={null}>{work.cover ? <Picture src={work.cover} video={work.video} playing={focused && !dim} lit={lit} dim={dim} picked={picked} /> : <Card work={work} number={index + 1} lit={lit} dim={dim} picked={picked} />}</Suspense>
         </group>
       </group>
       {/* the wall text, printed on the wall: once the work is chosen, it is the way on to the case study */}
@@ -197,6 +226,21 @@ function Work({ work, index, total, focused, onPick, onOpen, beam, halo, rail, l
       >
         <planeGeometry args={TEXT_SIZE} />
         <meshBasicMaterial map={text} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/** A room's sign, hung over the first of its screens. */
+function RoomSign({ index, title, count }) {
+  const texture = useMemo(() => makeSign(title, count), [title, count]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  const { position, rotationY } = hang(index);
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh position={[0, 1.12, 0.08]}>
+        <planeGeometry args={[1.92, 0.36]} />
+        <meshBasicMaterial map={texture} transparent toneMapped={false} />
       </mesh>
     </group>
   );
@@ -234,13 +278,14 @@ function Rig({ rail, focus, drift, count }) {
     const aspect = size.width / size.height;
     // a tall screen has no room for a row of screens, or for a screen and its words: it stands in front of one screen
     const chosen = focus >= 0 && focus < count;
-    let view = chosen ? focusView(focus, VIEW_ASIDE, distanceFor(3.9, aspect, fov)) : railView(rail.current.shown);
+    let view = chosen ? focusView(focus, VIEW_ASIDE, distanceFor(4.5, aspect, fov)) : railView(rail.current.shown);
     if (aspect < 1) view = focusView(chosen ? focus : rail.current.shown, 0, distanceFor(2.2, aspect, fov));
+    const sink = chosen ? (aspect < 1 ? 0.12 : 0.13) : 0;
     const k = focus >= 0 ? 2.6 : 5;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, view.position[0], k, dt);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, view.position[1], k, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, view.position[1] - sink, k, dt);
     camera.position.z = THREE.MathUtils.damp(camera.position.z, view.position[2], k, dt);
-    tmpTarget.set(view.target[0], view.target[1], view.target[2]);
+    tmpTarget.set(view.target[0], view.target[1] - sink, view.target[2]);
     // the head follows the pointer a little (less when looking at one work)
     const sway = focus >= 0 ? 0.12 : 0.45;
     tmpTarget.x += pointer.x * sway;
@@ -266,7 +311,7 @@ function Ready({ onReady }) {
  * The screening room: a black hall that curves away to the left, every work playing on its own screen. `rail` ({ t }) is where
  * the visitor stands, `focus` the work being looked at (-1: none), `onPick(i)` is called when a work is chosen.
  */
-export default function ExhibitScene({ works, rail, focus, onPick, onOpen, drift, words, labels, quality = 'high', active = true, onReady }) {
+export default function ExhibitScene({ works, rooms, tool, rail, focus, onPick, onOpen, drift, words, labels, quality = 'high', active = true, onReady }) {
   const high = quality === 'high';
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
@@ -286,7 +331,7 @@ export default function ExhibitScene({ works, rail, focus, onPick, onOpen, drift
     >
       <color attach="background" args={[BLACK]} />
       <fog attach="fog" args={[BLACK, 9, 30]} />
-      {fontsReady && <Exhibits works={works} rail={rail} focus={focus} onPick={onPick} onOpen={onOpen} words={words} labels={labels} />}
+      {fontsReady && <Exhibits works={works} rooms={rooms} tool={tool} rail={rail} focus={focus} onPick={onPick} onOpen={onOpen} words={words} labels={labels} />}
       <Hall count={works.length} reflect={high} />
       {/* dust turning in the projector light */}
       <Sparkles count={high ? 260 : 90} position={[-6, 2.4, -12]} scale={[18, 4, 12]} size={1.6} speed={0.25} opacity={0.35} color="#fff6e8" />
@@ -296,14 +341,18 @@ export default function ExhibitScene({ works, rail, focus, onPick, onOpen, drift
   );
 }
 
-function Exhibits({ works, rail, focus, onPick, onOpen, words, labels }) {
+function Exhibits({ works, rooms, tool, rail, focus, onPick, onOpen, words, labels }) {
   const beam = useBeam();
   const halo = useGlow('rgba(255,244,225,0.16)', 'rgba(255,244,225,0)');
   return (
     <>
       <WallTitle words={words} />
+      {/* up close a sign would only be a strip cut off by the top of the window */}
+      {focus < 0 && rooms.map((room) => (
+        <RoomSign key={room.id} index={room.from} title={room.name} count={room.count} />
+      ))}
       {works.map((work, i) => (
-        <Work key={work.slug} work={work} index={i} total={works.length} focused={focus === i} onPick={onPick} onOpen={onOpen} beam={beam} halo={halo} rail={rail} labels={labels} />
+        <Work key={work.slug} work={work} index={i} total={works.length} focused={focus === i} dim={Boolean(tool) && !work.all.includes(tool)} picked={Boolean(tool) && work.all.includes(tool)} onPick={onPick} onOpen={onOpen} beam={beam} halo={halo} rail={rail} labels={labels} />
       ))}
     </>
   );

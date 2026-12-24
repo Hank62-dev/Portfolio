@@ -13,7 +13,7 @@ Bản đầu (bốn màu, khối xếp tầng, nút tròn) bị bỏ vì trông 
 | Hồi I · Người đứng sau | `top` | tên trên ảnh chân dung, rồi vài dòng về người đó |
 | Hồi II · Những thứ đã dựng | `work` | mỗi dự án một cảnh toàn màn hình; dự án nhỏ là "cảnh đã cắt" |
 | Hồi III · Ca đêm | `night` | một đêm 22:00–06:00 trên thành phố commit (ba nguyên tắc theo từng mốc giờ), poster nhân vật cho công cụ, thử nghiệm là bảng clapper |
-| Credits | `contact` | bảng tên cuối phim, email, sổ lưu bút, cửa hàng, hậu trường 3D (phòng chiếu toàn màn hình) |
+| Credits | `contact` | bảng tên cuối phim, email, sổ lưu bút, cửa hàng, hậu trường 3D (phòng chiếu toàn màn hình: 3 phòng, video, số liệu commit trong `data/history.js`, lọc công nghệ, tự chiếu) |
 
 ## Quy tắc thiết kế
 

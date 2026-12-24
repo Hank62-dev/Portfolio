@@ -76,7 +76,7 @@ The home page is a film in black and white: three acts and the end credits (see 
 - **Act I, the person**: the portrait under an opening title card.
 - **Act II, what got built**: one project per full screen; its colour comes up as it takes the frame. Case pages open with a view transition.
 - **Act III, night shift**: one night from 22:00 to 06:00 run by the scroll, over a city built from the year of commits (live GitHub data); tools as character posters; experiments as clapperboards.
-- **End credits** with contact, the guestbook, the storefront and a full-screen 3D screening room behind the scenes.
+- **End credits** with contact, the guestbook, the storefront and a full-screen 3D screening room behind the scenes: three rooms of screens that play each demo and show the commit history behind it, a filter by technology and a self-running tour.
 - A **trailer** before the first visit, a layered portrait, **project videos**, optional projector **sound**, film grain and a scene after the credits.
 - A **timecode** showing where you are, and a **Ctrl K / ⌘K** list of scenes.
 

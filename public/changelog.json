@@ -1,5 +1,12 @@
 [
   {
+    "id": "screening-room-behind",
+    "version": "1.61.0",
+    "date": "2026-12-24",
+    "vi": "Phòng chiếu 3D chia thành ba phòng, đứng trước màn nào thì màn đó phát demo và hiện hậu trường (ngày commit, số commit, phần đã làm), lọc được theo công nghệ và có chế độ tự chiếu.",
+    "en": "The 3D screening room is split into three rooms; the screen you stand in front of plays its demo and shows what went on behind it (commit dates and counts, the part played), works can be filtered by technology, and the tour can run by itself."
+  },
+  {
     "id": "portfolio-cinema",
     "version": "1.60.0",
     "date": "2026-12-24",

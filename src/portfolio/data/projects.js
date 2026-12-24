@@ -32,8 +32,8 @@ export const projects = [
       vi: 'Hệ thống quản lý học tập do cả nhóm xây dựng. API bao gồm khóa học, bài học, đề thi và chấm điểm, ghi danh, giỏ hàng và đơn hàng, đánh giá, yêu cầu tư vấn và khu vực quản trị cho nhân viên — tổng cộng 23 controller.',
     },
     role: {
-      en: 'Most commits on the backend repository (206 of 271, three contributors). A few commits on the frontend, which teammates wrote for the most part.',
-      vi: 'Nhiều commit nhất ở repo backend (206/271, ba người đóng góp). Có vài commit ở frontend, phần lớn do các bạn trong nhóm viết.',
+      en: 'Most commits on the backend repository. A few commits on the frontend, which teammates wrote for the most part.',
+      vi: 'Nhiều commit nhất ở repo backend. Có vài commit ở frontend, phần lớn do các bạn trong nhóm viết.',
     },
     decisions: [
       {
@@ -61,6 +61,7 @@ export const projects = [
       { label: 'Frontend', url: 'https://github.com/SmartCenter-System/FE_SmartCenter' },
     ],
     cover: '/images/smart-center.jpg',
+    video: '/videos/smart-center.webm',
   },
   {
     id: 7,
@@ -103,6 +104,7 @@ export const projects = [
       { label: 'Source', url: gh('cham-y-website') },
     ],
     cover: '/images/cham-y.jpg',
+    video: '/videos/cham-y.webm',
   },
   {
     id: 20,
@@ -144,8 +146,8 @@ export const projects = [
       vi: 'Ứng dụng lên lịch nhóm theo tinh thần When2meet. Người tổ chức tạo poll, người tham gia kéo để tô thời gian rảnh trên lưới thời gian, và heatmap trực tiếp làm nổi bật khung giờ phù hợp nhất với cả nhóm. Không cần đăng ký tài khoản để tham gia.',
     },
     role: {
-      en: 'Most commits in the repository (51 of 152, five contributors).',
-      vi: 'Nhiều commit nhất trong repo (51/152, năm người đóng góp).',
+      en: 'Most commits in the repository.',
+      vi: 'Nhiều commit nhất trong repo.',
     },
     decisions: [
       {
@@ -213,8 +215,8 @@ export const projects = [
       vi: 'Web client của Pegaxus, nền tảng gom đặt vận chuyển, lên tuyến, hồ sơ tuân thủ và hóa đơn cho ngựa đua vào một nơi. Khách hàng quản lý ngựa và đơn đặt; nhân viên lên tuyến, duyệt hồ sơ và phân công nhân sự.',
     },
     role: {
-      en: 'A small share of the commits (8 of 319); most of the frontend was written by teammates. My larger contribution is the backend repository.',
-      vi: 'Phần nhỏ trong số commit (8/319); phần lớn frontend do các bạn trong nhóm viết. Đóng góp chính của mình nằm ở repo backend.',
+      en: 'A small share of the commits; most of the frontend was written by teammates. My larger contribution is the backend repository.',
+      vi: 'Phần nhỏ trong số commit; phần lớn frontend do các bạn trong nhóm viết. Đóng góp chính của mình nằm ở repo backend.',
     },
     decisions: [
       {
@@ -272,8 +274,8 @@ export const projects = [
       vi: 'API ASP.NET Core phân quyền theo vai trò trên .NET 8 và PostgreSQL 16. Gồm tài khoản (xác minh email, khôi phục mật khẩu, đăng nhập Google), đặt chuyến và hồ sơ ngựa, kế hoạch vận chuyển và nhân sự, hồ sơ tuân thủ với phiên bản tài liệu, duyệt và lịch sử kiểm toán, hóa đơn với thanh toán SePay, và thông báo SignalR.',
     },
     role: {
-      en: 'Most commits in the repository (170 of 339, four contributors).',
-      vi: 'Nhiều commit nhất trong repo (170/339, bốn người đóng góp).',
+      en: 'Most commits in the repository.',
+      vi: 'Nhiều commit nhất trong repo.',
     },
     decisions: [
       {
@@ -322,6 +324,7 @@ export const projects = [
       { label: 'Source', url: gh('HertzApp') },
     ],
     cover: '/images/hertz-app.jpg',
+    video: '/videos/hertz-app.webm',
   },
   {
     id: 6,
@@ -344,6 +347,7 @@ export const projects = [
       { label: 'Source', url: gh('pinchcraft') },
     ],
     cover: '/images/pinchcraft.jpg',
+    video: '/videos/pinchcraft.webm',
   },
   {
     id: 21,
@@ -366,6 +370,7 @@ export const projects = [
       { label: 'Source', url: gh('SoTro') },
     ],
     cover: '/images/sotro.jpg',
+    video: '/videos/sotro.webm',
   },
   {
     id: 5,
@@ -449,6 +454,7 @@ export const projects = [
       { label: 'Server', url: gh('Ritual-Server') },
     ],
     cover: '/images/ritual-catalog.jpg',
+    video: '/videos/ritual-catalog.webm',
   },
   {
     id: 3,
@@ -530,6 +536,7 @@ export const projects = [
       { label: 'Source', url: gh('diu-handmade-flowers') },
     ],
     cover: '/images/diu-flowers.jpg',
+    video: '/videos/diu-flowers.webm',
   },
   {
     id: 24,
@@ -552,6 +559,7 @@ export const projects = [
       { label: 'Source', url: gh('tiem-ham-lay-website') },
     ],
     cover: '/images/tiem-ham-lay.jpg',
+    video: '/videos/tiem-ham-lay.webm',
   },
 
   /* ───────────────────────── Lab ───────────────────────── */
@@ -710,6 +718,7 @@ export const projects = [
       { label: 'Source', url: gh('WeatherApp') },
     ],
     cover: '/images/weather-app.jpg',
+    video: '/videos/weather-app.webm',
   },
   {
     id: 12,
@@ -732,6 +741,7 @@ export const projects = [
       { label: 'Source', url: gh('CineMoonWeb') },
     ],
     cover: '/images/cinemoon.jpg',
+    video: '/videos/cinemoon.webm',
   },
   {
     id: 13,
