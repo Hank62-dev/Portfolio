@@ -7,7 +7,7 @@
 //   Bilingual fields use { en, vi }.
 //
 // Every claim below was checked against the repository (README, manifest or file tree)
-// on 2026-10-17. Fields that could not be verified are left out, not guessed.
+// on 2026-10-17 (new and rebuilt entries on 2026-12-24). Fields that could not be verified are left out, not guessed.
 // Old numeric ids (1–6) are kept so previously shared /projects/:id links still resolve.
 
 export const LAYERS = ['interface', 'service', 'data', 'delivery'];
@@ -105,6 +105,7 @@ export const projects = [
   {
     id: 16,
     slug: 'meetly',
+    offReel: true, // kept out of Act II, at the owner's wish
     tier: 'featured',
     name: 'Meetly',
     year: 2026,
@@ -150,6 +151,7 @@ export const projects = [
   {
     id: 17,
     slug: 'pegaxus-frontend',
+    offReel: true, // kept out of Act II, at the owner's wish
     tier: 'featured',
     name: 'Pegaxus Frontend',
     year: 2026,
@@ -246,6 +248,72 @@ export const projects = [
     },
     links: [{ label: 'Source', url: 'https://github.com/HKBDU/pegaxus-be' }],
     cover: '/images/pegaxus_be.jpg',
+  },
+  {
+    id: 20,
+    slug: 'miulingo',
+    tier: 'archive',
+    name: 'MiuLingo',
+    year: 2026,
+    kind: { en: 'Full-stack · Next.js 16 + Supabase', vi: 'Full-stack · Next.js 16 + Supabase' },
+    tagline: { en: 'Learn English like a game, with Miu the pink cat.', vi: 'Học tiếng Anh như chơi game, cùng mèo hồng Miu.' },
+    summary: { en: 'Vocabulary mini-games, videos with bilingual subtitles, shadowing, speaking practice with AI and a study plan built day by day. XP, coins and streaks only change through Postgres functions, so the browser cannot award itself points.', vi: 'Mini-game từ vựng, video phụ đề song ngữ, nói đuổi, luyện nói với AI và lộ trình học xếp theo từng ngày. XP, xu và chuỗi ngày chỉ đổi qua hàm Postgres, nên trình duyệt không tự cộng điểm được.' },
+    decisions: [],
+    layers: {
+      interface: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Zustand', 'TanStack Query'],
+      service: ['Gemini API', 'Server Actions'],
+      data: ['PostgreSQL', 'Supabase'],
+      delivery: ['Vercel'],
+    },
+    links: [
+      { label: 'Live', url: 'https://miulingo.vercel.app' },
+      { label: 'Source', url: gh('miulingo') },
+    ],
+    cover: '/images/miulingo.jpg',
+  },
+  {
+    id: 6,
+    slug: 'pinchcraft',
+    tier: 'archive',
+    name: 'Pinchcraft',
+    year: 2026,
+    kind: { en: 'Experiment · Hand tracking in the browser', vi: 'Thử nghiệm · Theo dõi bàn tay trên trình duyệt' },
+    tagline: { en: 'Build in 3D with your bare hands: pinch to place, make a fist to carry.', vi: 'Dựng khối 3D bằng tay không: chụm để đặt, nắm để bê.' },
+    summary: { en: 'MediaPipe reads 21 points on each hand from the webcam and a Three.js scene turns gestures into building, painting and carrying blocks. The video is processed on your computer and never uploaded; builds export to GLB and STL.', vi: 'MediaPipe đọc 21 điểm trên mỗi bàn tay từ webcam, scene Three.js biến cử chỉ thành đặt, tô và bê khối. Hình được xử lý ngay trên máy, không tải lên đâu; bản dựng xuất được ra GLB và STL.' },
+    decisions: [],
+    layers: {
+      interface: ['React', 'TypeScript', 'Vite', 'Three.js', 'MediaPipe Hands', 'Zustand'],
+      service: [],
+      data: [],
+      delivery: ['Vercel'],
+    },
+    links: [
+      { label: 'Live', url: 'https://pinchcraft.vercel.app' },
+      { label: 'Source', url: gh('pinchcraft') },
+    ],
+    cover: '/images/pinchcraft.jpg',
+  },
+  {
+    id: 21,
+    slug: 'sotro',
+    tier: 'archive',
+    name: 'Sổ Trọ',
+    year: 2026,
+    kind: { en: 'Full-stack · Next.js PWA + .NET 8', vi: 'Full-stack · Next.js PWA + .NET 8' },
+    tagline: { en: 'Read the meters and send a VietQR bill over Zalo in five seconds.', vi: 'Chốt số điện nước và gửi phiếu thu VietQR qua Zalo trong 5 giây.' },
+    summary: { en: 'An offline-first app for landlords: meter readings, bills with a VietQR code and debt tracking, with the data kept on the phone. The .NET API issues Pro licences when a SePay webhook confirms payment.', vi: 'App chạy được khi mất mạng cho chủ nhà trọ: ghi chỉ số, phiếu thu kèm mã VietQR và theo dõi công nợ, dữ liệu nằm trong máy. API .NET cấp bản Pro khi webhook SePay xác nhận đã chuyển khoản.' },
+    decisions: [],
+    layers: {
+      interface: ['Next.js', 'React', 'TypeScript'],
+      service: ['ASP.NET Core', 'SePay'],
+      data: ['PostgreSQL', 'EF Core'],
+      delivery: ['Vercel'],
+    },
+    links: [
+      { label: 'Live', url: 'https://sotronhanh.vercel.app' },
+      { label: 'Source', url: gh('SoTro') },
+    ],
+    cover: '/images/sotro.jpg',
   },
   {
     id: 5,
@@ -367,40 +435,95 @@ export const projects = [
     ],
     cover: '/images/meme2shirt.jpg',
   },
-
-  /* ───────────────────────── Lab ───────────────────────── */
   {
-    id: 6,
-    slug: 'hand-build',
-    tier: 'lab',
-    name: 'Hand·Build',
+    id: 22,
+    slug: 'teeforge',
+    tier: 'archive',
+    name: 'TeeForge',
     year: 2026,
-    kind: { en: 'Experiment · Computer vision in the browser', vi: 'Thử nghiệm · Computer vision trên trình duyệt' },
-    tagline: {
-      en: 'Build with 3D blocks using nothing but your hand and a webcam.',
-      vi: 'Xếp khối 3D chỉ bằng bàn tay và webcam.',
-    },
-    summary: {
-      en: 'MediaPipe Hands tracks the hand from the webcam in real time and a Three.js scene turns gestures into actions — for example, pinching two fingers places a block in 3D space. The whole thing is a single HTML file.',
-      vi: 'MediaPipe Hands theo dõi bàn tay từ webcam theo thời gian thực, và scene Three.js biến cử chỉ thành thao tác — ví dụ chụm hai ngón để đặt một khối trong không gian 3D. Toàn bộ nằm trong một file HTML.',
-    },
-    decisions: [
-      {
-        en: 'Gesture detection is its own step between the tracked landmarks and the scene, so adding a gesture does not touch rendering code.',
-        vi: 'Nhận diện cử chỉ là bước riêng giữa landmark và scene, nên thêm cử chỉ mới không đụng đến code render.',
-      },
-    ],
+    kind: { en: 'Full-stack · 3D virtual try-on', vi: 'Full-stack · Thử đồ ảo 3D' },
+    tagline: { en: 'Try tees, glasses and hats on your webcam before you buy.', vi: 'Thử áo, kính và nón ngay trên webcam trước khi mua.' },
+    summary: { en: 'A storefront with a fitting room: face, pose and hand tracking run on the device, and 3D items follow your shoulders and arms. Built by two contributors.', vi: 'Cửa hàng kèm phòng thử đồ: theo dõi mặt, dáng và tay chạy ngay trên máy, món đồ 3D đi theo vai và tay bạn. Có hai người đóng góp.' },
+    decisions: [],
     layers: {
-      interface: ['JavaScript', 'Three.js', 'MediaPipe Hands', 'WebGL'],
+      interface: ['React', 'TypeScript', 'Vite', 'Three.js', 'MediaPipe Hands', 'Tailwind CSS'],
       service: [],
-      data: [],
+      data: ['Supabase'],
       delivery: ['Vercel'],
     },
     links: [
-      { label: 'Live', url: 'https://hand3d.vercel.app' },
-      { label: 'Source', url: gh('Hand3DBuildEngineer') },
+      { label: 'Live', url: 'https://website-tee-forge.vercel.app' },
+      { label: 'Source', url: gh('WebsiteTeeForge') },
     ],
-    cover: '/images/hand_build.jpg',
+    cover: '/images/teeforge.jpg',
+  },
+  {
+    id: 23,
+    slug: 'diu-flowers',
+    tier: 'archive',
+    name: 'Dịu',
+    year: 2026,
+    kind: { en: 'Shop site · Handmade flowers', vi: 'Trang bán hàng · Hoa handmade' },
+    tagline: { en: 'A catalogue and order flow for a handmade flower shop.', vi: 'Catalog và đặt hàng cho tiệm hoa handmade.' },
+    summary: { en: 'A React front end and an Express API with server-side order validation. The shop has since closed; the site stays up for study.', vi: 'Frontend React và API Express có kiểm tra đơn hàng ở server. Tiệm đã ngừng kinh doanh, trang giữ lại để học tập.' },
+    decisions: [],
+    layers: {
+      interface: ['React', 'Vite'],
+      service: ['Express'],
+      data: ['MongoDB'],
+      delivery: ['Vercel'],
+    },
+    links: [
+      { label: 'Live', url: 'https://diu-handmade-flowers.vercel.app' },
+      { label: 'Source', url: gh('diu-handmade-flowers') },
+    ],
+    cover: '/images/diu-flowers.jpg',
+  },
+  {
+    id: 24,
+    slug: 'tiem-ham-lay',
+    tier: 'archive',
+    name: 'Tiệm Ham Lầy',
+    year: 2026,
+    kind: { en: 'Shop site · Handmade accessories', vi: 'Trang bán hàng · Phụ kiện handmade' },
+    tagline: { en: 'A playful storefront with a cart, gifting and an admin page.', vi: 'Trang bán hàng vui mắt, có giỏ hàng, tặng quà và trang quản trị.' },
+    summary: { en: 'A React landing page and an Express API that owns prices, totals and order status, with email through Brevo. The shop has since closed; the site stays up for study.', vi: 'Landing React và API Express giữ giá, tổng tiền và trạng thái đơn, gửi email qua Brevo. Tiệm đã ngừng kinh doanh, trang giữ lại để học tập.' },
+    decisions: [],
+    layers: {
+      interface: ['React', 'Vite', 'Tailwind CSS', 'Motion'],
+      service: ['Express', 'Zod', 'JWT'],
+      data: ['MongoDB', 'Mongoose'],
+      delivery: ['Vercel'],
+    },
+    links: [
+      { label: 'Live', url: 'https://tiemhamlay.vercel.app/' },
+      { label: 'Source', url: gh('tiem-ham-lay-website') },
+    ],
+    cover: '/images/tiem-ham-lay.jpg',
+  },
+
+  /* ───────────────────────── Lab ───────────────────────── */
+  {
+    id: 25,
+    slug: 'meetly-ai-poc',
+    tier: 'lab',
+    name: 'Meetly AI Meeting',
+    year: 2026,
+    kind: { en: 'Proof of concept · AI meeting room', vi: 'Bản thử nghiệm · Phòng họp AI' },
+    tagline: { en: 'Live captions and Vietnamese–English translation in a video call.', vi: 'Phụ đề trực tiếp và dịch Việt ↔ Anh ngay trong cuộc gọi video.' },
+    summary: { en: 'A meeting room on LiveKit where an agent captions, translates per person and summarises, built to test the idea before it goes into Meetly. Trying it needs an access code.', vi: 'Phòng họp trên LiveKit, trợ lý ghi phụ đề, dịch theo từng người và tóm tắt; làm để kiểm tra tính khả thi trước khi đưa vào Meetly. Dùng thử cần mã truy cập.' },
+    decisions: [],
+    layers: {
+      interface: ['React', 'TypeScript', 'Vite'],
+      service: ['ASP.NET Core', 'Node.js', 'LiveKit Agents', 'Gemini API'],
+      data: [],
+      delivery: ['Vercel', 'Render'],
+    },
+    links: [
+      { label: 'Live', url: 'https://meetly-ai-poc.vercel.app' },
+      { label: 'Source', url: gh('meetly-ai-poc') },
+    ],
+    cover: '/images/meetly-ai-poc.jpg',
   },
   {
     id: 4,
@@ -456,34 +579,6 @@ export const projects = [
     },
     links: [{ label: 'Source', url: gh('TetPee') }],
     cover: '/images/tetpee.jpg',
-  },
-  {
-    id: 10,
-    slug: 'hertz-app',
-    tier: 'archive',
-    name: 'HertzApp',
-    year: 2026,
-    kind: { en: 'Prototype · Music player UI', vi: 'Prototype · Giao diện trình phát nhạc' },
-    tagline: {
-      en: 'A music player with a custom audio engine and a typed store.',
-      vi: 'Trình phát nhạc với audio engine riêng và store có kiểu.',
-    },
-    summary: {
-      en: 'A React + TypeScript player: library grid, a player bar with progress and volume, and a Zustand store. Playback is wrapped in an audio-engine component and a use-audio-player hook, over a mock song catalogue.',
-      vi: 'Trình phát React + TypeScript: lưới thư viện, thanh phát có tiến trình và âm lượng, store Zustand. Việc phát nhạc nằm trong component audio-engine và hook use-audio-player, trên catalogue bài hát mock.',
-    },
-    decisions: [],
-    layers: {
-      interface: ['React', 'TypeScript', 'Zustand', 'Vite'],
-      service: [],
-      data: [],
-      delivery: ['Vercel'],
-    },
-    links: [
-      { label: 'Live', url: 'https://hertzapp.vercel.app/' },
-      { label: 'Source', url: gh('HertzApp') },
-    ],
-    cover: '/images/hertz-app.jpg',
   },
   {
     id: 11,
@@ -564,17 +659,19 @@ export const projects = [
     slug: 'weather-app',
     tier: 'archive',
     name: 'Weather App',
-    year: 2025,
-    kind: { en: 'Vanilla JS · Weather + forecast pages', vi: 'Vanilla JS · Trang thời tiết + dự báo' },
-    tagline: { en: 'Weather and forecast-detail pages in plain JavaScript.', vi: 'Trang thời tiết và dự báo chi tiết bằng JavaScript thuần.' },
-    summary: {
-      en: 'Two pages — home and forecast detail — with separate API modules and a video background.',
-      vi: 'Hai trang — trang chủ và dự báo chi tiết — với các module API riêng và nền video.',
-    },
+    year: 2026,
+    kind: { en: 'Full-stack · React 19 + Fastify', vi: 'Full-stack · React 19 + Fastify' },
+    tagline: { en: 'See the weather as if you were looking up at the sky.', vi: 'Xem thời tiết như đang ngước nhìn bầu trời.' },
+    summary: { en: 'A 3D sky draws the real sun, moon, clouds and rain of any place, and you can drag through the hours and days to watch it change.', vi: 'Bầu trời 3D vẽ đúng mặt trời, mặt trăng, mây mưa của nơi bạn chọn, kéo qua giờ và ngày để xem trời đổi.' },
     decisions: [],
-    layers: { interface: ['HTML', 'CSS', 'JavaScript'], service: [], data: [], delivery: ['Vercel'] },
+    layers: {
+      interface: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Three.js'],
+      service: ['Fastify', 'Node.js'],
+      data: ['MongoDB'],
+      delivery: ['Vercel'],
+    },
     links: [
-      { label: 'Live', url: 'https://weather-app-ver01.vercel.app/' },
+      { label: 'Live', url: 'https://solaceon.vercel.app' },
       { label: 'Source', url: gh('WeatherApp') },
     ],
     cover: '/images/weather-app.jpg',
@@ -585,16 +682,18 @@ export const projects = [
     tier: 'archive',
     name: 'CineMoon',
     year: 2026,
-    kind: { en: 'Cinema site · Plain HTML/CSS/JS', vi: 'Trang rạp phim · HTML/CSS/JS thuần' },
-    tagline: { en: 'Ticket booking, popcorn, discounts and membership pages.', vi: 'Các trang đặt vé, bắp nước, ưu đãi và thành viên.' },
-    summary: {
-      en: 'A multi-page cinema site: ticket booking, popcorn booking, discounts and membership.',
-      vi: 'Website rạp phim nhiều trang: đặt vé, đặt bắp nước, ưu đãi và thành viên.',
-    },
+    kind: { en: 'Full-stack · Next.js 16 + NestJS', vi: 'Full-stack · Next.js 16 + NestJS' },
+    tagline: { en: 'Try the seat before you buy the ticket.', vi: 'Ngồi thử ghế trước khi mua vé.' },
+    summary: { en: 'A cinema booking demo with a 3D auditorium you can sit in and seats held for ten minutes; a PostgreSQL primary key makes sure only one person gets each. Showtimes and prices are made up and payment is simulated.', vi: 'Demo đặt vé có phòng chiếu 3D để ngồi thử và giữ ghế mười phút; khóa chính PostgreSQL đảm bảo mỗi ghế chỉ một người lấy được. Suất chiếu và giá là giả lập, không thu tiền thật.' },
     decisions: [],
-    layers: { interface: ['HTML', 'CSS', 'JavaScript'], service: [], data: [], delivery: ['Vercel'] },
+    layers: {
+      interface: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Three.js'],
+      service: ['NestJS', 'Zod'],
+      data: ['PostgreSQL', 'Drizzle ORM'],
+      delivery: ['Vercel'],
+    },
     links: [
-      { label: 'Live', url: 'https://cine-moon-web.vercel.app/' },
+      { label: 'Live', url: 'https://cinelune.vercel.app' },
       { label: 'Source', url: gh('CineMoonWeb') },
     ],
     cover: '/images/cinemoon.jpg',
@@ -646,8 +745,11 @@ export const projects = [
   },
 ];
 
+// Addresses that were shared before an entry was renamed.
+const RENAMED = { 'hand-build': 'pinchcraft' };
+
 export const getProject = (key) =>
-  projects.find((p) => p.slug === key || String(p.id) === String(key));
+  projects.find((p) => p.slug === (RENAMED[key] ?? key) || String(p.id) === String(key));
 
 export const byTier = (tier) => projects.filter((p) => p.tier === tier);
 

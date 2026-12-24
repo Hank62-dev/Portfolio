@@ -131,7 +131,7 @@ function PinnedReel({ projects }) {
 
 export default function Reel() {
   const cinema = useCinema();
-  const projects = byTier('featured');
+  const projects = byTier('featured').filter((p) => !p.offReel);
 
   if (cinema) return <PinnedReel projects={projects} />;
   return (
