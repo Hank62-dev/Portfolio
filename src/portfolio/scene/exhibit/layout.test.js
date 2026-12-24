@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { projects } from '../../data/projects';
 import { FOCUS_DISTANCE, STEP, TEXT_GAP, TEXT_SIZE, WALL_RADIUS, alongWall, angleOf, arcOf, clampRail, distanceFor, focusView, hang, nearest, onCircle, paletteOf, railView } from './layout';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -22,7 +23,8 @@ describe('the curved gallery', () => {
   it('leaves room for the wall text between one work and the next, and never closes the circle', () => {
     const widest = 2.14; // a landscape frame
     expect(widest / 2 + TEXT_GAP + TEXT_SIZE[0] + 0.5).toBeLessThan(STEP * WALL_RADIUS - widest / 2);
-    expect(arcOf(19).length).toBeLessThan(Math.PI * 2);
+    // every project there is, with the hall sized for them: the end must not reach back round to the title
+    expect(arcOf(projects.length).length).toBeLessThan(6);
   });
 
   it('puts the wall text on the curve of the wall, not in front of it or behind it', () => {

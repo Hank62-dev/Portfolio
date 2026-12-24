@@ -206,11 +206,11 @@ function Work({ work, index, total, focused, onPick, onOpen, beam, halo, rail, l
 function WallTitle({ words }) {
   const texture = useMemo(() => makeWallTitle(words), [words]);
   useEffect(() => () => texture.dispose(), [texture]);
-  const a = START - STEP * 1.15;
+  const a = START - STEP * 0.95;
   const [x, , z] = onCircle(a, WALL_RADIUS - 0.02);
   return (
     <mesh position={[x, 2.05, z]} rotation={[0, a, 0]}>
-      <planeGeometry args={[3.6, 1.35]} />
+      <planeGeometry args={[3, 1.125]} />
       <meshBasicMaterial map={texture} transparent toneMapped={false} />
     </mesh>
   );

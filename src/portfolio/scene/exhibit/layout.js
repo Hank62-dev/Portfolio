@@ -2,13 +2,17 @@
 // rides inside the curve. Pure, so the hanging can be tested without a canvas. Angles are in radians round the y axis, 0 is
 // straight ahead (−z), and the gallery turns to the left as it goes (the angle grows).
 
-export const WALL_RADIUS = 17; // the wall the works hang on
-export const INNER_RADIUS = 8.4; // the low inner wall on the other side of the walk
-export const RAIL_RADIUS = 10.6; // where the visitor walks
+import { projects } from '../../data/projects';
+
+export const SPACING = 4.5; // metres of wall from one work to the next: room for a screen and its words
+const LONGEST_ARC = 5.6; // radians: the hall must stop short of a full turn, or its end hangs over its entrance
+export const WALL_RADIUS = Math.max(17, (SPACING * (projects.length + 4.5)) / LONGEST_ARC); // the wall the works hang on
+export const INNER_RADIUS = WALL_RADIUS - 8.6; // the low inner wall on the other side of the walk
+export const RAIL_RADIUS = WALL_RADIUS - 6.4; // where the visitor walks
 export const WALL_HEIGHT = 5.2;
 export const HANG_HEIGHT = 1.72; // the centre of a work, at eye level
-export const STEP = 0.265; // the angle from one work to the next (room for a frame and its wall text)
-export const START = -0.27; // the angle of the first work (a little to the right of straight ahead)
+export const STEP = SPACING / WALL_RADIUS; // the angle from one work to the next
+export const START = -4.6 / WALL_RADIUS; // the angle of the first work (a little to the right of straight ahead)
 export const FOCUS_DISTANCE = 3.1; // how far from a work the camera stands to look at it (at the least)
 export const TEXT_GAP = 0.3; // between a frame's right edge and its wall text
 export const TEXT_SIZE = [1.1, 1.54]; // the wall text printed beside each work
@@ -41,8 +45,8 @@ export const arcOf = (count) => {
 export const railView = (t) => {
   const a = angleOf(t);
   return {
-    position: onCircle(a - 0.33, RAIL_RADIUS, 1.66),
-    target: onCircle(a + 0.08, WALL_RADIUS, 1.6),
+    position: onCircle(a - 5.6 / WALL_RADIUS, RAIL_RADIUS, 1.66),
+    target: onCircle(a + 1.36 / WALL_RADIUS, WALL_RADIUS, 1.6),
   };
 };
 
