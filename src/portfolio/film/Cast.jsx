@@ -53,7 +53,9 @@ function Poster({ lead, layer, credit, still }) {
 
   return (
     <button type="button" className="pf-star-poster" onPointerEnter={() => setPlaying(true)} onPointerLeave={() => setPlaying(false)} onFocus={() => setPlaying(true)} onBlur={() => setPlaying(false)} onClick={() => setAt((n) => n + 1)}>
-      <img key={film.slug} src={film.cover} alt="" loading="lazy" />
+      {/* the whole picture in the middle; a blurred copy of it fills the rest of the tall poster */}
+      <img key={`${film.slug}-glow`} src={film.cover} alt="" loading="lazy" className="pf-star-glow" />
+      <img key={film.slug} src={film.cover} alt="" loading="lazy" className="pf-star-still" />
       <span className="pf-kicker">{layer}</span>
       <span className="pf-star-name">
         <b>{lead.tech}</b>

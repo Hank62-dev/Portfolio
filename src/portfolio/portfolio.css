@@ -637,28 +637,45 @@
   }
   .pf-star-poster img {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-    filter: grayscale(1) brightness(0.55);
     animation: fade-in 0.3s;
     transition: filter 0.4s;
   }
-  .pf-star-poster:hover img,
-  .pf-star-poster:focus-visible img {
-    filter: brightness(0.85);
+  .pf-star-glow {
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    object-fit: cover;
+    filter: grayscale(1) blur(26px) brightness(0.4);
+  }
+  .pf-star-still {
+    z-index: 1;
+    inset-inline: 0;
+    top: 42%;
+    width: 100%;
+    height: auto;
+    translate: 0 -50%;
+    box-shadow: 0 14px 30px -10px #000;
+    filter: grayscale(1) brightness(0.8);
+  }
+  @media (max-width: 640px) {
+    /* narrow posters: the picture sits higher so the name has room under it */
+    .pf-star-still {
+      top: 36%;
+    }
+  }
+  .pf-star-poster:hover .pf-star-still,
+  .pf-star-poster:focus-visible .pf-star-still {
+    filter: none;
   }
   .pf-star-poster::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(rgb(0 0 0 / 0.75), transparent 24%, transparent 38%, #000 82%);
+    background: linear-gradient(rgb(0 0 0 / 0.75), transparent 22%, transparent 58%, #000 88%);
   }
   .pf-star-poster > span {
     position: absolute;
-    z-index: 1;
+    z-index: 2;
     inset-inline: 10px;
   }
   .pf-star-poster > .pf-kicker {
