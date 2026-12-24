@@ -1,5 +1,12 @@
 [
   {
+    "id": "portfolio-cinema",
+    "version": "1.60.0",
+    "date": "2026-12-24",
+    "vi": "Portfolio điện ảnh hơn: đoạn mở đầu như trailer, ảnh chân dung nhiều lớp, video dự án chạy ngay trong cảnh, âm thanh máy chiếu (mặc định tắt), hạt phim và một cảnh sau credits. Hồi III thành một đêm từ 22:00 đến 06:00 trên thành phố commit, công cụ thành poster nhân vật. Thêm MiuLingo, Pinchcraft, Sổ Trọ và nhiều dự án khác.",
+    "en": "A more cinematic portfolio: a trailer before the opening, a layered portrait, project videos playing inside their scenes, projector sound (off until asked), film grain and a scene after the credits. Act III is now one night from ten to six over a city of commits, with the tools as character posters. MiuLingo, Pinchcraft, Sổ Trọ and more projects are added."
+  },
+  {
     "id": "portfolio-redesign",
     "version": "1.59.0",
     "date": "2026-12-23",

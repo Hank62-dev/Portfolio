@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionTemplate, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { useLang } from '../i18n';
+import { sound } from './sound';
 import { useCinema } from './useCinema';
 
 /** The film leader before Act II: the scroll winds 3, 2, 1, and the act's title comes up. */
@@ -12,6 +13,7 @@ export default function Leader() {
   const { scrollYProgress } = useScroll({ target: box, offset: ['start start', 'end end'] });
   const [count, setCount] = useState(3);
   useMotionValueEvent(scrollYProgress, 'change', (v) => setCount(v < 0.2 ? 3 : v < 0.4 ? 2 : 1));
+  useEffect(() => sound.tick(), [count]);
   const sweep = useTransform(scrollYProgress, (v) => `${((Math.min(v, 0.6) / 0.2) % 1) * 360}deg`);
   const wedge = useMotionTemplate`conic-gradient(rgb(255 255 255 / 0.16) ${sweep}, transparent 0)`;
   const dial = useTransform(scrollYProgress, [0.56, 0.66], [1, 0]);

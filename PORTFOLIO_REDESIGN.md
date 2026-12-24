@@ -12,7 +12,7 @@ Bản đầu (bốn màu, khối xếp tầng, nút tròn) bị bỏ vì trông 
 | --- | --- | --- |
 | Hồi I · Người đứng sau | `top` | tên trên ảnh chân dung, rồi vài dòng về người đó |
 | Hồi II · Những thứ đã dựng | `work` | mỗi dự án một cảnh toàn màn hình; dự án nhỏ là "cảnh đã cắt" |
-| Hồi III · Ca đêm | `night` | nguyên tắc, đồ nghề, thử nghiệm, một năm commit như những ô cửa sáng đèn |
+| Hồi III · Ca đêm | `night` | một đêm 22:00–06:00 trên thành phố commit (ba nguyên tắc theo từng mốc giờ), poster nhân vật cho công cụ, thử nghiệm là bảng clapper |
 | Credits | `contact` | bảng tên cuối phim, email, sổ lưu bút, cửa hàng, hậu trường 3D (phòng chiếu toàn màn hình) |
 
 ## Quy tắc thiết kế
@@ -21,6 +21,14 @@ Bản đầu (bốn màu, khối xếp tầng, nút tròn) bị bỏ vì trông 
 - Góc vuông, nét mảnh. Oswald cho tiêu đề, Be Vietnam Pro cho nội dung, cả hai tự host.
 - Chuyển động: màn mở một lần, cảnh sau trượt đè cảnh trước, chữ nổi lên từ nền đen. Tắt hết khi bật `prefers-reduced-motion`.
 - Điều hướng: mã thời gian ở đáy, danh sách phân cảnh bằng Ctrl K / ⌘K.
+
+## Lớp điện ảnh
+
+- **Trailer** vài giây trước màn mở, chỉ lần đầu; bỏ qua được, không hiện khi bật giảm chuyển động.
+- **Poster ba lớp:** ánh sáng, tên, rồi người đứng trước chữ (ảnh đã tách nền).
+- **Video** màn hình của dự án (`public/videos/`), chỉ chạy ở cảnh đang xem.
+- **Âm thanh** tạo bằng Web Audio, mặc định tắt.
+- **Hạt phim**, tối bốn góc, và **cảnh sau credits** với bảng clapper.
 
 ## Thư viện
 

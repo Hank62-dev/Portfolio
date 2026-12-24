@@ -176,19 +176,26 @@
   }
 
   /* ── opening ── */
-  .pf-portrait {
+  .pf-light {
     position: absolute;
-    inset: 0 0 0 auto;
-    width: min(62vw, 900px);
-    overflow: hidden;
-    mask-image: linear-gradient(90deg, transparent, #000 40%);
+    inset: 0;
+    background: radial-gradient(56% 62% at 50% 40%, rgb(255 255 255 / 0.13), transparent 70%);
   }
-  .pf-portrait img {
+  .pf-cutout {
+    position: absolute;
+    z-index: 2;
+    bottom: -4svh;
+    left: 50%;
+    height: 108svh;
+    aspect-ratio: 1705 / 2560;
+    translate: -46% 0;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 74%, transparent 96%);
+  }
+  .pf-cutout img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: 50% 25%;
-    filter: grayscale(1) contrast(1.14);
+    filter: grayscale(1) contrast(1.1);
   }
   .pf-mask {
     display: block;
@@ -201,15 +208,33 @@
     font-weight: 600 !important;
     line-height: 1.04;
   }
+  .pf-poster-name {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    top: 13svh;
+    display: flex;
+    justify-content: center;
+    gap: 0.24em;
+    font-size: min(19vw, 40svh) !important;
+    white-space: nowrap;
+  }
   .pf-cue {
     position: absolute;
     right: clamp(20px, 5vw, 80px);
     bottom: 56px;
   }
   @media (max-width: 760px) {
-    .pf-portrait {
-      width: 100%;
-      mask-image: linear-gradient(#000 45%, transparent 92%);
+    .pf-poster-name {
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      top: 11svh;
+      font-size: min(34vw, 17svh) !important;
+    }
+    .pf-cutout {
+      height: 82svh;
+      bottom: 8svh;
     }
     .pf-cue {
       display: none;
@@ -292,7 +317,8 @@
     overflow: hidden;
     box-shadow: 0 30px 90px -20px #000;
   }
-  .pf-screen img {
+  .pf-screen img,
+  .pf-screen video {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -443,98 +469,272 @@
     color: var(--color-bone-faint);
   }
 
-  /* title cards */
-  .pf-intertitle {
-    grid-area: 1 / 1;
-    display: grid;
-    justify-items: center;
-    gap: 28px;
-    width: min(1100px, calc(100vw - 80px));
-    padding: clamp(48px, 9vh, 110px) 40px;
-    border: 1px solid var(--color-line-strong);
-    outline: 1px solid var(--color-line);
-    outline-offset: 10px;
-    text-align: center;
+  /* one night */
+  .pf-dawn {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#000 20%, #15161a 55%, #6d6a66 88%, #cfc9bd);
   }
-  .pf-intertitle p {
+  .pf-star {
+    animation: pf-twinkle 3.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pf-star,
+    .pf-beam,
+    .pf-comet,
+    .pf-traffic,
+    .pf-window.is-restless {
+      animation: none;
+    }
+  }
+  @keyframes pf-twinkle {
+    50% { opacity: 0.2; }
+  }
+  .pf-moon {
+    position: absolute;
+    top: 9svh;
+    left: calc(50% - 34px);
+    width: 68px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, #fff, #d9d5cb 60%, #a8a49b);
+    box-shadow: 0 0 60px 14px rgb(255 250 235 / 0.22);
+  }
+  .pf-skyline {
+    position: absolute;
+    inset: auto 0 0;
+    height: 54svh;
+  }
+  .pf-skyline.is-still {
+    position: static;
+    height: 300px;
+  }
+  .pf-city {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .pf-window {
+    fill: #f4efe2;
+    /* dark until the night reaches this building */
+    opacity: calc(var(--l) * clamp(0, var(--n, 99) - var(--i), 1));
+  }
+  .pf-tower {
+    /* each building climbs as its turn comes, then its windows light */
+    transform: scaleY(calc(0.3 + 0.7 * clamp(0, (var(--n, 99) - var(--i) + 4) / 6, 1)));
+  }
+  .pf-window.is-restless {
+    animation: pf-flicker 5.5s steps(1) infinite;
+  }
+  @keyframes pf-flicker {
+    0%, 46%, 52%, 100% { fill-opacity: 1; }
+    47%, 49% { fill-opacity: 0.1; }
+    70%, 86% { fill-opacity: 0.35; }
+  }
+  .pf-beam {
+    position: absolute;
+    bottom: 0;
+    left: 18%;
+    width: 16vw;
+    height: 92svh;
+    margin-left: -8vw;
+    background: linear-gradient(transparent, rgb(255 248 232 / 0.11));
+    clip-path: polygon(0 0, 100% 0, 54% 100%, 46% 100%);
+    transform-origin: 50% 100%;
+    animation: pf-sweep 11s ease-in-out infinite alternate;
+  }
+  .pf-beam.is-right {
+    left: 78%;
+    animation-duration: 14s;
+    animation-direction: alternate-reverse;
+  }
+  @keyframes pf-sweep {
+    from { rotate: -28deg; }
+    to { rotate: 28deg; }
+  }
+  .pf-comet {
+    position: absolute;
+    top: 12svh;
+    left: 8%;
+    width: 140px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #fff);
+    rotate: 16deg;
+    opacity: 0;
+    animation: pf-comet 9s ease-in infinite 3s;
+  }
+  @keyframes pf-comet {
+    0% { opacity: 0; translate: 0 0; }
+    2% { opacity: 0.9; }
+    9%, 100% { opacity: 0; translate: 46vw 13vw; }
+  }
+  .pf-traffic {
+    position: absolute;
+    inset: auto 0 46px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, transparent 0 190px, rgb(255 236 200 / 0.9) 250px, transparent 251px 420px);
+    animation: pf-drive 7s linear infinite;
+  }
+  .pf-traffic.is-back {
+    bottom: 40px;
+    opacity: 0.5;
+    background: repeating-linear-gradient(90deg, transparent 0 60px, #fff 61px, transparent 120px 300px);
+    animation: pf-drive 9s linear infinite reverse;
+  }
+  @keyframes pf-drive {
+    from { background-position: 0 0; }
+    to { background-position: 840px 0; }
+  }
+  .pf-traffic.is-back {
+    animation-name: pf-drive-back;
+    animation-direction: normal;
+  }
+  @keyframes pf-drive-back {
+    from { background-position: 600px 0; }
+    to { background-position: 0 0; }
+  }
+  .pf-clock {
+    position: absolute;
+    top: 84px;
+    left: clamp(20px, 5vw, 80px);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.6rem);
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-nightcopy,
+  .pf-beat {
+    position: absolute;
+    inset: 20svh 0 auto;
+    padding: 0 8vw;
+    text-align: center;
+    text-shadow: 0 4px 30px #000;
+  }
+  .pf-beat p {
     max-width: 44ch;
+    margin: 22px auto 0;
     font-size: var(--text-lead);
     font-weight: 300;
     font-style: italic;
-    color: var(--color-bone-dim);
   }
-  .pf-intertitle.is-flat {
-    grid-area: auto;
-    width: auto;
-    gap: 14px;
-    padding: 32px 22px;
+  .pf-morning {
+    position: absolute;
+    inset: 17svh 0 auto;
+    padding: 28px 0;
+    background: radial-gradient(60% 100% at 50% 50%, rgb(0 0 0 / 0.8), transparent);
   }
 
-  /* the cast */
-  .pf-casting {
+  /* character posters */
+  .pf-star-poster {
     position: relative;
-    isolation: isolate;
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border: 1px solid var(--color-line-strong);
+    background: #0b0b0b;
+    text-align: center;
   }
-  .pf-poster {
+  .pf-star-poster img {
     position: absolute;
     inset: 0;
-    z-index: -1;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: grayscale(1) brightness(0.22);
-    mask-image: linear-gradient(transparent, #000 20% 80%, transparent);
-    animation: fade-in 0.6s var(--ease-out-expo);
+    object-position: top;
+    filter: grayscale(1) brightness(0.55);
+    animation: fade-in 0.3s;
+    transition: filter 0.4s;
   }
-  .pf-role {
+  .pf-star-poster:hover img,
+  .pf-star-poster:focus-visible img {
+    filter: brightness(0.85);
+  }
+  .pf-star-poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(0 0 0 / 0.75), transparent 24%, transparent 38%, #000 82%);
+  }
+  .pf-star-poster > span {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 10px;
+  }
+  .pf-star-poster > .pf-kicker {
+    top: 16px;
+  }
+  .pf-star-name {
+    bottom: 18px;
     display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 12px 0;
-    text-align: center;
-    transition: opacity 0.3s;
+    gap: 6px;
   }
-  .pf-role b {
+  .pf-star-name b {
     font-family: var(--font-display);
-    font-size: clamp(2.2rem, 1rem + 3.6vw, 5rem);
+    font-size: clamp(1.5rem, 0.8rem + 1.8vw, 3rem);
+    font-weight: 600;
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+  .pf-star-name em {
+    font-style: italic;
+    color: var(--color-bone-dim);
+  }
+  .pf-star-name small {
+    font-size: 0.7rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-bone-faint);
+  }
+
+  /* takes from the lab */
+  .pf-take {
+    display: block;
+    height: 100%;
+  }
+  .pf-take i {
+    display: block;
+    height: 34px;
+    border: 2px solid var(--color-bone);
+    background: repeating-linear-gradient(118deg, var(--color-bone) 0 22px, #000 22px 44px);
+    transform-origin: 0 100%;
+    rotate: -7deg;
+    transition: rotate 0.35s var(--ease-out-expo);
+  }
+  .pf-take:hover i,
+  .pf-take:focus-visible i {
+    rotate: 0deg;
+    transition: rotate 0.09s ease-in;
+  }
+  .pf-take span {
+    display: grid;
+    gap: 12px;
+    min-height: 190px;
+    align-content: start;
+    padding: 20px 22px 24px;
+    border: 2px solid var(--color-bone);
+    transition: background-color 0.25s;
+  }
+  .pf-take:hover span {
+    background: #141414;
+  }
+  .pf-take small {
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-bone-faint);
+  }
+  .pf-take b {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
     font-weight: 500;
     line-height: 1.2;
     text-transform: uppercase;
   }
-  .pf-role span {
-    font-size: var(--text-fine);
-    color: var(--color-bone-faint);
-  }
-  .pf-role span:first-child {
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    font-size: 0.72rem;
-  }
-  @media (min-width: 900px) {
-    .pf-role {
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 48px;
-    }
-    .pf-role span:first-child {
-      justify-self: end;
-    }
-    .pf-role span:last-child {
-      justify-self: start;
-      text-align: left;
-    }
-  }
-  ul:hover > .pf-role:not(:hover) {
-    opacity: 0.28 !important;
-  }
-
-  /* the city */
-  .pf-city {
-    display: block;
-    width: 100%;
-    height: clamp(260px, 52vh, 520px);
-    margin-top: 48px;
-    border-bottom: 1px solid var(--color-line-strong);
+  .pf-take em {
+    font-style: normal;
+    font-weight: 300;
+    color: var(--color-bone-dim);
   }
 
   .pf-fin {
@@ -602,6 +802,97 @@
     .pf-room-hint {
       display: none;
     }
+  }
+
+  /* ── the trailer ── */
+  .pf-trailer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 0 8vw;
+    background: #000;
+    text-align: center;
+  }
+  .pf-trailer p {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1rem + 3.6vw, 5rem);
+    font-weight: 500;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+  .pf-trailer button {
+    position: absolute;
+    right: clamp(20px, 5vw, 80px);
+    bottom: 40px;
+  }
+
+  /* ── the grain of the film, and its darkened corners ── */
+  .pf-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(120% 100% at 50% 50%, transparent 62%, rgb(0 0 0 / 0.42));
+  }
+  .pf-grain::after {
+    content: '';
+    position: absolute;
+    inset: -100px;
+    opacity: 0.075;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: pf-grain 0.6s steps(6) infinite;
+  }
+  @keyframes pf-grain {
+    0% { translate: 0 0; }
+    25% { translate: -40px 20px; }
+    50% { translate: 30px -35px; }
+    75% { translate: -25px -30px; }
+    100% { translate: 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pf-grain::after {
+      animation: none;
+    }
+  }
+
+  /* ── the clapperboard ── */
+  .pf-clapper {
+    width: min(360px, 80vw);
+    text-align: left;
+  }
+  .pf-clapper i {
+    display: block;
+    height: 46px;
+    background: repeating-linear-gradient(118deg, var(--color-bone) 0 26px, #000 26px 52px);
+    border: 2px solid var(--color-bone);
+    transform-origin: 0 100%;
+    rotate: -20deg;
+    transition: rotate 0.5s var(--ease-out-expo);
+  }
+  .pf-clapper.is-shut i {
+    rotate: 0deg;
+    transition: rotate 0.09s ease-in;
+  }
+  .pf-clapper span {
+    display: grid;
+    gap: 14px;
+    padding: 22px 24px 26px;
+    border: 2px solid var(--color-bone);
+  }
+  .pf-clapper b {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .pf-clapper small {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-bone-faint);
   }
 
   /* ── lists ── */

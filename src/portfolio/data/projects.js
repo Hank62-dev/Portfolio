@@ -18,6 +18,7 @@ export const projects = [
   {
     id: 1,
     slug: 'smart-center',
+    offReel: true, // kept out of Act II, at the owner's wish
     tier: 'featured',
     name: 'SmartCenter',
     year: 2026,
@@ -64,6 +65,7 @@ export const projects = [
   {
     id: 7,
     slug: 'cham-y',
+    offReel: true, // kept out of Act II, at the owner's wish
     tier: 'featured',
     name: 'Chạm Ý',
     year: 2026,
@@ -103,9 +105,32 @@ export const projects = [
     cover: '/images/cham-y.jpg',
   },
   {
+    id: 20,
+    slug: 'miulingo',
+    tier: 'featured',
+    name: 'MiuLingo',
+    year: 2026,
+    kind: { en: 'Full-stack · Next.js 16 + Supabase', vi: 'Full-stack · Next.js 16 + Supabase' },
+    tagline: { en: 'Learn English like a game, with Miu the pink cat.', vi: 'Học tiếng Anh như chơi game, cùng mèo hồng Miu.' },
+    summary: { en: 'Vocabulary mini-games, videos with bilingual subtitles, shadowing, speaking practice with AI and a study plan built day by day. XP, coins and streaks only change through Postgres functions, so the browser cannot award itself points.', vi: 'Mini-game từ vựng, video phụ đề song ngữ, nói đuổi, luyện nói với AI và lộ trình học xếp theo từng ngày. XP, xu và chuỗi ngày chỉ đổi qua hàm Postgres, nên trình duyệt không tự cộng điểm được.' },
+    role: { en: 'Built on my own, front to back.', vi: 'Tự làm một mình, từ giao diện đến cơ sở dữ liệu.' },
+    decisions: [],
+    layers: {
+      interface: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Zustand', 'TanStack Query'],
+      service: ['Gemini API', 'Server Actions'],
+      data: ['PostgreSQL', 'Supabase'],
+      delivery: ['Vercel'],
+    },
+    links: [
+      { label: 'Live', url: 'https://miulingo.vercel.app' },
+      { label: 'Source', url: gh('miulingo') },
+    ],
+    cover: '/images/miulingo.jpg',
+    video: '/videos/miulingo.webm',
+  },
+  {
     id: 16,
     slug: 'meetly',
-    offReel: true, // kept out of Act II, at the owner's wish
     tier: 'featured',
     name: 'Meetly',
     year: 2026,
@@ -147,11 +172,34 @@ export const projects = [
       { label: 'Source', url: 'https://github.com/HKBDU/Meetly' },
     ],
     cover: '/images/meetly.jpg',
+    video: '/videos/meetly.webm',
+  },
+  {
+    id: 25,
+    slug: 'meetly-ai-poc',
+    tier: 'featured',
+    name: 'Meetly AI Meeting',
+    year: 2026,
+    kind: { en: 'Proof of concept · AI meeting room', vi: 'Bản thử nghiệm · Phòng họp AI' },
+    tagline: { en: 'Live captions and Vietnamese–English translation in a video call.', vi: 'Phụ đề trực tiếp và dịch Việt ↔ Anh ngay trong cuộc gọi video.' },
+    summary: { en: 'A meeting room on LiveKit where an agent captions, translates per person and summarises, built to test the idea before it goes into Meetly. Trying it needs an access code.', vi: 'Phòng họp trên LiveKit, trợ lý ghi phụ đề, dịch theo từng người và tóm tắt; làm để kiểm tra tính khả thi trước khi đưa vào Meetly. Dùng thử cần mã truy cập.' },
+    decisions: [],
+    layers: {
+      interface: ['React', 'TypeScript', 'Vite'],
+      service: ['ASP.NET Core', 'Node.js', 'LiveKit Agents', 'Gemini API'],
+      data: [],
+      delivery: ['Vercel', 'Render'],
+    },
+    links: [
+      { label: 'Live', url: 'https://meetly-ai-poc.vercel.app' },
+      { label: 'Source', url: gh('meetly-ai-poc') },
+    ],
+    cover: '/images/meetly-ai-poc.jpg',
+    video: '/videos/meetly-ai-poc.webm',
   },
   {
     id: 17,
     slug: 'pegaxus-frontend',
-    offReel: true, // kept out of Act II, at the owner's wish
     tier: 'featured',
     name: 'Pegaxus Frontend',
     year: 2026,
@@ -206,6 +254,7 @@ export const projects = [
       { label: 'Source', url: 'https://github.com/HKBDU/pegaxus-fe' },
     ],
     cover: '/images/pegaxus_fe.jpg',
+    video: '/videos/pegaxus-frontend.webm',
   },
   {
     id: 18,
@@ -250,26 +299,29 @@ export const projects = [
     cover: '/images/pegaxus_be.jpg',
   },
   {
-    id: 20,
-    slug: 'miulingo',
+    id: 10,
+    slug: 'hertz-app',
     tier: 'archive',
-    name: 'MiuLingo',
+    name: 'HertzApp',
     year: 2026,
-    kind: { en: 'Full-stack · Next.js 16 + Supabase', vi: 'Full-stack · Next.js 16 + Supabase' },
-    tagline: { en: 'Learn English like a game, with Miu the pink cat.', vi: 'Học tiếng Anh như chơi game, cùng mèo hồng Miu.' },
-    summary: { en: 'Vocabulary mini-games, videos with bilingual subtitles, shadowing, speaking practice with AI and a study plan built day by day. XP, coins and streaks only change through Postgres functions, so the browser cannot award itself points.', vi: 'Mini-game từ vựng, video phụ đề song ngữ, nói đuổi, luyện nói với AI và lộ trình học xếp theo từng ngày. XP, xu và chuỗi ngày chỉ đổi qua hàm Postgres, nên trình duyệt không tự cộng điểm được.' },
+    kind: { en: 'Prototype · Music player and visualiser', vi: 'Prototype · Trình phát nhạc kèm hình ảnh hoá' },
+    tagline: { en: 'See the music you are playing.', vi: 'Nhìn thấy bản nhạc bạn đang nghe.' },
+    summary: {
+      en: 'A web music player drawn as moving op art: shapes, letters and the seek bar follow the song, with lyrics that fill as they are sung. Free tracks come from Audius and videos from YouTube.',
+      vi: 'Trình phát nhạc trên web dựng như một tác phẩm op art chuyển động: hình khối, con chữ và thanh tua chạy theo bài hát, lời nhạc tô màu theo giọng hát. Nhạc miễn phí lấy từ Audius, video từ YouTube.',
+    },
     decisions: [],
     layers: {
-      interface: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Zustand', 'TanStack Query'],
-      service: ['Gemini API', 'Server Actions'],
-      data: ['PostgreSQL', 'Supabase'],
+      interface: ['React', 'TypeScript'],
+      service: [],
+      data: [],
       delivery: ['Vercel'],
     },
     links: [
-      { label: 'Live', url: 'https://miulingo.vercel.app' },
-      { label: 'Source', url: gh('miulingo') },
+      { label: 'Live', url: 'https://hertzapp.vercel.app/' },
+      { label: 'Source', url: gh('HertzApp') },
     ],
-    cover: '/images/miulingo.jpg',
+    cover: '/images/hertz-app.jpg',
   },
   {
     id: 6,
@@ -504,30 +556,9 @@ export const projects = [
 
   /* ───────────────────────── Lab ───────────────────────── */
   {
-    id: 25,
-    slug: 'meetly-ai-poc',
-    tier: 'lab',
-    name: 'Meetly AI Meeting',
-    year: 2026,
-    kind: { en: 'Proof of concept · AI meeting room', vi: 'Bản thử nghiệm · Phòng họp AI' },
-    tagline: { en: 'Live captions and Vietnamese–English translation in a video call.', vi: 'Phụ đề trực tiếp và dịch Việt ↔ Anh ngay trong cuộc gọi video.' },
-    summary: { en: 'A meeting room on LiveKit where an agent captions, translates per person and summarises, built to test the idea before it goes into Meetly. Trying it needs an access code.', vi: 'Phòng họp trên LiveKit, trợ lý ghi phụ đề, dịch theo từng người và tóm tắt; làm để kiểm tra tính khả thi trước khi đưa vào Meetly. Dùng thử cần mã truy cập.' },
-    decisions: [],
-    layers: {
-      interface: ['React', 'TypeScript', 'Vite'],
-      service: ['ASP.NET Core', 'Node.js', 'LiveKit Agents', 'Gemini API'],
-      data: [],
-      delivery: ['Vercel', 'Render'],
-    },
-    links: [
-      { label: 'Live', url: 'https://meetly-ai-poc.vercel.app' },
-      { label: 'Source', url: gh('meetly-ai-poc') },
-    ],
-    cover: '/images/meetly-ai-poc.jpg',
-  },
-  {
     id: 4,
     slug: 'shopping-cart-api',
+    repoShot: true, // the picture is the repository page, not the product
     tier: 'lab',
     name: 'Shopping Cart API',
     year: 2026,
@@ -558,6 +589,8 @@ export const projects = [
   {
     id: 9,
     slug: 'tetpee',
+    repoShot: true, // the picture is the repository page, not the product
+    offReel: true, // its picture is a repository page: not for the strip of film
     tier: 'archive',
     name: 'TetPee',
     year: 2026,
@@ -583,6 +616,7 @@ export const projects = [
   {
     id: 11,
     slug: 'authenticate-with-google',
+    repoShot: true, // the picture is the repository page, not the product
     tier: 'lab',
     name: 'Google sign-in (AuthGG)',
     year: 2026,
@@ -617,6 +651,7 @@ export const projects = [
   {
     id: 19,
     slug: 'pegaxus-ocr',
+    repoShot: true, // the picture is the repository page, not the product
     tier: 'lab',
     name: 'Pegaxus OCR',
     year: 2026,
@@ -701,6 +736,8 @@ export const projects = [
   {
     id: 13,
     slug: 'product-catalog-filter',
+    repoShot: true, // the picture is the repository page, not the product
+    offReel: true, // its picture is a repository page: not for the strip of film
     tier: 'archive',
     name: 'E-commerce Product Catalog Filter',
     year: 2026,
@@ -715,6 +752,8 @@ export const projects = [
   {
     id: 14,
     slug: 'restaurant-management',
+    repoShot: true, // the picture is the repository page, not the product
+    offReel: true, // its picture is a repository page: not for the strip of film
     tier: 'archive',
     name: 'Restaurant management system',
     year: 2025,

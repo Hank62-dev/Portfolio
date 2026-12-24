@@ -9,7 +9,7 @@ export default function Strip() {
   const { c, t } = useLang();
   const s = c.story;
   const cinema = useCinema();
-  const list = byTier('archive');
+  const list = byTier('archive').filter((p) => !p.offReel);
   const box = useRef(null);
   const strip = useRef(null);
   const [run, setRun] = useState(0);

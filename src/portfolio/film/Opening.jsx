@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { facts, profile } from '../../shared/profile';
 import { useLang } from '../i18n';
 import { rise } from './rise';
@@ -13,11 +13,18 @@ export default function Opening() {
   const { scrollYProgress } = useScroll({ target: box, offset: ['start start', 'end start'] });
   const drift = useTransform(scrollYProgress, [0, 1], ['0%', still ? '0%' : '18%']);
   const fade = useTransform(scrollYProgress, [0, 0.85], [1, still ? 1 : 0.15]);
-  const [first, ...rest] = profile.name.split(' ');
+  // the pointer tips the poster: the name slides one way, the person the other
+  const lean = useSpring(useMotionValue(0), { stiffness: 60, damping: 18 });
+  const behind = useTransform(lean, (v) => v * -26);
+  const front = useTransform(lean, (v) => v * 16);
+  const tip = (e) => {
+    if (!still && e.pointerType === 'mouse') lean.set((e.clientX / window.innerWidth - 0.5) * 2);
+  };
+  const words = profile.name.split(' ');
 
   return (
     <section id="top" aria-labelledby="title-name">
-      <div ref={box} className="relative h-[100svh] min-h-[560px] overflow-hidden">
+      <div ref={box} onPointerMove={tip} className="relative h-[100svh] min-h-[560px] overflow-hidden">
         {/* the two bars of the frame open once, like a curtain */}
         {!still && (
           <>
@@ -25,25 +32,25 @@ export default function Opening() {
             <motion.i className="absolute inset-x-0 bottom-0 z-20 h-1/2 bg-black" initial={{ scaleY: 1 }} animate={{ scaleY: 0 }} transition={{ delay: 0.25, duration: 1.2, ease: [0.76, 0, 0.24, 1] }} style={{ transformOrigin: 'bottom' }} aria-hidden="true" />
           </>
         )}
-        <motion.div className="pf-portrait" style={{ y: drift, opacity: fade }}>
-          <motion.img src={profile.portrait} alt={c.about.portraitAlt} width="1705" height="2560" initial={still ? false : { scale: 1.16 }} animate={{ scale: 1 }} transition={{ duration: 3.2, ease: [0.16, 1, 0.3, 1] }} />
+        {/* a poster in three layers: the light, the name, and the person standing in front of it */}
+        <div className="pf-light" aria-hidden="true" />
+        <motion.h1 id="title-name" className="pf-name pf-poster-name" aria-label={profile.name} style={{ x: behind, opacity: fade }}>
+          {words.map((word, i) => (
+            <span key={word} className="pf-mask" aria-hidden="true">
+              <motion.span className="block" initial={still ? false : { y: '108%' }} animate={{ y: 0 }} transition={{ delay: 0.9 + i * 0.12, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
+                {word}
+              </motion.span>
+            </span>
+          ))}
+        </motion.h1>
+        <motion.div className="pf-cutout" style={{ x: front, y: drift, opacity: fade }}>
+          <motion.img src={profile.cutout} alt={c.about.portraitAlt} width="1705" height="2560" initial={still ? false : { scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 3.2, ease: [0.16, 1, 0.3, 1] }} />
         </motion.div>
 
-        <div className="pf-gutter absolute inset-x-0 bottom-0 z-10 pb-24">
-          <h1 id="title-name" className="pf-name" aria-label={profile.name}>
-            {[first, rest.join(' ')].map((line, i) => (
-              <span key={line} className="pf-mask" aria-hidden="true">
-                <motion.span className="block" initial={still ? false : { y: '108%' }} animate={{ y: 0 }} transition={{ delay: 0.9 + i * 0.14, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
-                  {line}
-                </motion.span>
-              </span>
-            ))}
-          </h1>
-          <motion.div className="mt-7 max-w-[34rem]" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.7, duration: 1.2 }}>
-            <p className="pf-kicker">{s.role}</p>
-            <p className="mt-3 text-lead font-light leading-[1.6] text-bone-dim">{s.lede}</p>
-          </motion.div>
-        </div>
+        <motion.div className="pf-gutter absolute bottom-0 left-0 z-10 max-w-[36rem] pb-20" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.7, duration: 1.2 }}>
+          <p className="pf-kicker">{s.role}</p>
+          <p className="mt-3 text-lead font-light leading-[1.6] text-bone-dim">{s.lede}</p>
+        </motion.div>
         <p className="pf-kicker pf-cue">{s.scroll}</p>
       </div>
 

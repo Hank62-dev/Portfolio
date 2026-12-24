@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionTemplate, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
@@ -6,6 +6,7 @@ import { byTier, projectHref } from '../data/projects';
 import { useLang } from '../i18n';
 import { goWithTransition } from '../lib/transition';
 import { runTo } from './scroll';
+import { sound } from './sound';
 import { useCinema } from './useCinema';
 
 const liveOf = (project) => project.links.find((l) => l.label === 'Live') ?? project.links[0];
@@ -57,7 +58,14 @@ function Slate({ project }) {
  * One shot on the pinned screen. `p` runs over the reel in scene units, so `p - index` is this scene's own time: the aperture
  * opens from a slit, the name stands over the dark picture, then the picture comes up into colour and pushes in.
  */
-function Shot({ project, index, p }) {
+function Shot({ project, index, p, playing }) {
+  const film = useRef(null);
+  useEffect(() => {
+    const video = film.current;
+    if (!video) return;
+    if (playing) video.play()?.catch(() => {});
+    else video.pause();
+  }, [playing]);
   // the screen takes the picture's own shape, so none of it is cut off
   const [ratio, setRatio] = useState(1.6);
   const at = useTransform(p, (v) => v - index);
@@ -77,7 +85,11 @@ function Shot({ project, index, p }) {
     <motion.div className="pf-shot" style={{ opacity, clipPath, zIndex: index, '--ratio': ratio }}>
       <img src={project.cover} alt="" className="pf-glow" />
       <div className="pf-screen">
-        <motion.img src={project.cover} alt="" style={{ scale, filter }} onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} />
+        {project.video ? (
+          <motion.video ref={film} src={project.video} poster={project.cover} muted loop playsInline preload="metadata" style={{ scale, filter }} />
+        ) : (
+          <motion.img src={project.cover} alt="" style={{ scale, filter }} onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} />
+        )}
       </div>
       <motion.p className="pf-bigname" style={{ opacity: name, scale: zoom, letterSpacing: spread }}>
         {project.name}
@@ -93,6 +105,7 @@ function PinnedReel({ projects }) {
   const p = useTransform(scrollYProgress, (v) => v * count);
   const [now, setNow] = useState(0);
   useMotionValueEvent(p, 'change', (v) => setNow(Math.min(count - 1, Math.max(0, Math.floor(v)))));
+  useEffect(() => sound.tick(), [now]);
   // the words arrive once the name has left the screen
   const [spoken, setSpoken] = useState(false);
   useMotionValueEvent(p, 'change', (v) => setSpoken(v - Math.floor(Math.min(v, count - 0.001)) > 0.42 || v >= count));
@@ -103,11 +116,11 @@ function PinnedReel({ projects }) {
   };
 
   return (
-    <div ref={box} style={{ height: `${count * 190 + 100}svh` }}>
+    <div ref={box} style={{ height: `${count * 150 + 100}svh` }}>
       <div className="pf-stage pf-reel">
         <div className="relative min-h-0">
           {projects.map((project, i) => (
-            <Shot key={project.slug} project={project} index={i} p={p} />
+            <Shot key={project.slug} project={project} index={i} p={p} playing={i === now} />
           ))}
         </div>
         <div className="pf-gutter relative z-10">

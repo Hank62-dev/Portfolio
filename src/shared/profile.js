@@ -9,6 +9,7 @@ export const profile = {
   name: 'Võ Gia Huy',
   handle: 'Hank',
   portrait: '/images/anhOfHuy.jpg',
+  cutout: '/images/portrait-cutout.webp', // the same picture with its background removed
   location: { en: 'Ho Chi Minh City, Vietnam', vi: 'TP. Hồ Chí Minh, Việt Nam' },
   school: 'FPT University',
   email: 'huyvog6226@gmail.com',
