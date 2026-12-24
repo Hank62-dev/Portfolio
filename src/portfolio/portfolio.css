@@ -912,6 +912,108 @@
     color: var(--color-bone-faint);
   }
 
+  /* ── the front of the screening room ── */
+  .pf-marquee {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: min(640px, 78svh);
+    margin-top: 120px;
+    overflow: hidden;
+    border: 2px solid #ffd98a;
+    box-shadow: 0 0 80px -10px rgb(255 210 140 / 0.35);
+    background: #000;
+    isolation: isolate;
+  }
+  /* the bulbs round the board, chasing one another */
+  .pf-marquee::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    /* one row of bulbs along each edge */
+    background:
+      radial-gradient(circle, #fff 0 3px, #ffd98a 4px 6px, rgb(255 190 90 / 0.45) 8px, transparent 13px) left top / 34px 28px repeat-x,
+      radial-gradient(circle, #fff 0 3px, #ffd98a 4px 6px, rgb(255 190 90 / 0.45) 8px, transparent 13px) left bottom / 34px 28px repeat-x,
+      radial-gradient(circle, #fff 0 3px, #ffd98a 4px 6px, rgb(255 190 90 / 0.45) 8px, transparent 13px) left top / 28px 34px repeat-y,
+      radial-gradient(circle, #fff 0 3px, #ffd98a 4px 6px, rgb(255 190 90 / 0.45) 8px, transparent 13px) right top / 28px 34px repeat-y;
+    animation: pf-chase 0.9s steps(2) infinite;
+    pointer-events: none;
+  }
+  @keyframes pf-chase {
+    50% { filter: brightness(0.35); }
+  }
+  .pf-marquee-wall {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    perspective: 900px;
+  }
+  .pf-marquee-wall > span {
+    display: flex;
+    gap: 22px;
+    width: max-content;
+    rotate: x 8deg;
+    animation: pf-drift 60s linear infinite;
+  }
+  .pf-marquee-wall img {
+    width: clamp(260px, 36vw, 580px);
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    filter: grayscale(0.55) brightness(0.72);
+    transition: filter 0.6s;
+  }
+  .pf-marquee:hover img,
+  .pf-marquee:focus-visible img {
+    filter: grayscale(0) brightness(0.85);
+  }
+  @keyframes pf-drift {
+    to { translate: calc(-50% - 11px) 0; }
+  }
+  .pf-marquee-words {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 18px;
+    min-height: inherit;
+    padding: 56px 28px;
+    background: radial-gradient(52% 58% at 50% 50%, rgb(0 0 0 / 0.86) 40%, rgb(0 0 0 / 0.35) 75%, transparent);
+    text-align: center;
+  }
+  .pf-marquee-words b {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 1rem + 7vw, 8.5rem);
+    font-weight: 600;
+    line-height: 1.12;
+    text-transform: uppercase;
+    text-shadow: 0 0 34px rgb(255 232 190 / 0.45);
+  }
+  .pf-marquee-words > span:not(.pf-kicker) {
+    max-width: 44ch;
+    font-size: var(--text-lead);
+    font-weight: 300;
+    color: var(--color-bone-dim);
+  }
+  .pf-marquee-words em {
+    margin-top: 10px;
+    min-height: 58px;
+    padding-inline: 40px;
+    font-style: normal;
+  }
+  .pf-marquee:hover em {
+    scale: 1.06;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pf-marquee::after,
+    .pf-marquee-wall > span {
+      animation: none;
+    }
+  }
+
   /* ── lists ── */
   .pf-row {
     display: grid;

@@ -8,6 +8,7 @@ import { LAYERS, deriveStack } from '../data/projects';
 import { doorsFrom, useStoreData } from '../hooks/useStoreDoors';
 import { useLang } from '../i18n';
 import { rise } from './rise';
+import Marquee from './Marquee';
 
 const Gallery = lazy(() => import('../sections/Immersive'));
 const Guestbook = lazy(() => import('../sections/Whispers'));
@@ -27,7 +28,7 @@ export default function Credits() {
   const inView = useInView(roll, { once: true, amount: 0.4 });
   const watched = useRef(null);
   if (inView && watched.current === null) watched.current = clock(Date.now() - arrivedAt);
-  const [open, setOpen] = useState(null); // 'gallery' | 'guestbook'
+  const [open, setOpen] = useState(null); // 'gallery' (the screening room, over the page) | 'guestbook'
   const doors = doorsFrom(useStoreData(), c);
   // the lead of each layer: the tool most of the projects use
   const cast = useMemo(() => {
@@ -54,6 +55,8 @@ export default function Credits() {
           </motion.div>
         ))}
       </dl>
+
+      <Marquee onOpen={() => setOpen('gallery')} />
 
       <motion.h2 id="contact-title" className="pf-title mx-auto mt-40" {...rise(still)}>
         {s.next}
@@ -83,14 +86,9 @@ export default function Credits() {
       </ul>
 
       <div className="mt-24 flex flex-wrap justify-center gap-x-10 gap-y-4 border-t border-line pt-10">
-        {[
-          ['gallery', s.behind, s.closeBehind],
-          ['guestbook', s.guestbook, s.closeGuestbook],
-        ].map(([id, label, close]) => (
-          <button key={id} type="button" onClick={() => setOpen((v) => (v === id ? null : id))} aria-expanded={open === id} className="pf-link">
-            {open === id ? close : label}
-          </button>
-        ))}
+        <button type="button" onClick={() => setOpen((v) => (v === 'guestbook' ? null : 'guestbook'))} aria-expanded={open === 'guestbook'} className="pf-link">
+          {open === 'guestbook' ? s.closeGuestbook : s.guestbook}
+        </button>
         {doors.map((door) => (
           <Link key={door.id} to={door.to} className="pf-link" title={door.note}>
             {door.label}
